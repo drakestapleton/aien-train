@@ -1,0 +1,14 @@
+# Third-party pages fetched 2026-10-20 for docs/numerics/OWN_FP4.md (see FETCHLOG.txt for URL and time).
+# The copies are not kept in this repository; re-fetch the URL and compare. sha256 and bytes of the copy as fetched,
+# generated from blob history of numerics/own-fp4 @ 1dff177 by: git cat-file blob <commit>:<path> | sha256sum
+630e6e2211050e527d2dc1ff92817e04aeee3db167045f57e6c9a3c9d8b94c20  41057  bitnet158-2402.17764.abs.html
+e11fd0ca6f40f7a81f6933cad7a97b860a2a99495bbb78f562ebdd1aa936a07e  649047  dgx-spark.html
+15bc16eb7027f6a561e4be28ac844f74973025fc473bf836f36ae8b4029fc8f2  43267  msfp4-2501.17116.abs.html
+d7358b751423ef0512f78a759c033c006afdb2173b775df0fdebf7c0f06e5f4e  41863  mxfp4train-2502.20586.abs.html
+3721553dd6b137e33e651d89fd419bdf1cc3d5f1bfe6ec554b659e2df6d9c5b9  58514  nvfp4-2509.25149.abs.html
+486ad3f6022863746cedd4a777f56fb9aa6c1fe5e35a392acd7b1c41cc4a532e  223868  nvfp4-2509.25149.html
+f59bfd8189493032b829496b6ec4147bdcf29e0892bb05b6b822f69aacd94a71  79959  nvfp4.sent
+c17c7f9df0defefbef96f37a53fe8b468d3058f0cc8853cf7b6a573d96c853f2  79959  nvfp4.txt
+f1e14ad07468e26bf3724e41be86f3a68ab7914bcf0fc9824a6ad31a1eb2ec26  3928317  ptx-isa.html
+69b800681369e3c415ea848b5da51fa204a3b131bf82aa124b47b41e88b89376  1431109  ptx-isa.txt
+c4b3e3d103aa7260fd0906df54d48fe459231b94b11d878c19eb5aa963579e02  43655  quartet-2505.14669.abs.html
