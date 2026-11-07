@@ -40,17 +40,21 @@ with
 
 ```sh
 ODRV=tools/omegallm/wdrive  N=native/omegallm
-NET="$N/net/http.om $N/net/json.om $N/net/jsonw.om"
+NET="$N/net/http.om=aff258ecd3858454056811a5e6fe1f660f9d650a7207d6c41885105110e046a7
+ $N/net/json.om=456254fc754ea35103ced480407b24fc1a3896d094b90ae0e9623e7b6594e2d2
+ $N/net/jsonw.om=464f649e8207495f5d67fe8795d31e42ea3ccebd9ed547274dab802d4f7c5f21"
 OLLM_PRE="$N/math.om $N/data.om $N/lpool.om $N/model.om $N/adam.om $N/ckpt.om $N/bpe.om $N/cli.om"
 OLLM_POST="$N/serve.om $N/nogpu.om"
 ```
 
 These are the files, in the same order, that the aarch64 target of the ollm lane's
 `tests/omegallm/build.sh` joins after its `om2` line (`om2.om` is that one line), so no shell script is
-in this build path. MEASURED 2026-11-07 at omega-mv `e5b32567`: ollm built this way is byte-identical
-to build.sh's (`819664d5…`), and so is wprobe (`cdfd3150…`, against the build.sh-composed route).
-build.sh also checks the three `net/` files against pinned sha256s; here the `source_sha256` that
-wbuild prints identifies the whole composed source instead. `../omega-mv` is omega-mv at `e5b32567`.
+in this build path. The three `net/` parts carry the sha256 pins that build.sh checks before it
+composes (its `NET_PIN_MISMATCH`, exit 3). wbuild refuses a changed `net/` file the same way, with
+`PART_PIN_MISMATCH` and exit 3 before anything is compiled. MEASURED 2026-11-07 at omega-mv
+`e5b32567`, with the pins: ollm built this way is byte-identical to build.sh's (`819664d5…`), and so
+is wprobe (`cdfd3150…`, against the build.sh-composed route). `../omega-mv` is omega-mv at
+`e5b32567`.
 
 ## wbuild
 
@@ -58,7 +62,17 @@ wbuild prints identifies the whole composed source instead. `../omega-mv` is ome
 default 0).
 
 A PART is `FILE`, which is appended as it is, or `FILE@NAME`, which is appended with its single line
-`fn main to int` renamed to `fn NAME to int`. If any part has an `om2` line, the output starts with
+`fn main to int` renamed to `fn NAME to int`. Either form may end in `=HEX64`, as `FILE=HEX64` or
+`FILE@NAME=HEX64`, where HEX64 is the file's sha256 in 64 lowercase hex digits. The pin goes last
+because wbuild takes the text after the last `=` as the pin and looks for `@NAME` before it. A
+pinned part is hashed with wbuild's own SHA-256 every time it is read, on the bytes that are then
+composed. If the hash differs, wbuild prints `PART_PIN_MISMATCH FILE <sha256 of FILE>` on stderr and
+exits 3. All parts are read and checked once before `OUTBIN-all.om` is opened, so a mismatch leaves no
+composed source and no binary. A PART that has an `=` but not 64 lowercase hex digits after the last
+one is refused with `PART_PIN_BAD PART` and exit 2. As a result, an unpinned FILE path cannot contain
+`=`.
+
+If any part has an `om2` line, the output starts with
 one `om2` line. Next come every part's `layout ... end` blocks in order, then the parts without their
 `om2` lines and layout blocks. Every line that starts with `export fn ` is written as `fn `: the
 output is always a program, and a program has no exports. This is how omega-mv's
@@ -76,8 +90,8 @@ BUILD_OK <sha256 OUTBIN> OUTBIN source_sha256 <sha256 OUTBIN-all.om> omc <sha256
 |---|---|
 | 0 | Built. |
 | 1 | omc refused the unit. stderr has `BUILD_FAIL omc rc=N`, and `OUTBIN.tmp` is removed. |
-| 2 | Usage error. |
-| 3 | `OMC` is not the pinned compiler (`OMC_PIN_MISMATCH`). |
+| 2 | Usage error, or a malformed pin (`PART_PIN_BAD`). |
+| 3 | `OMC` is not the pinned compiler (`OMC_PIN_MISMATCH`), or a part does not match its pin (`PART_PIN_MISMATCH`). |
 | 4 | A renamed part does not have exactly one `main`. |
 | 61 | A part is over 8 MiB. |
 | 70 | I/O error. |
