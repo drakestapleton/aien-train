@@ -1,0 +1,3 @@
+3211e77c935180159d9c0966f93bf55af06695f5a3991ab9eaac1cf4b79ecba1  ~/work/wsp/ck/dra187/policy/base.ck
+7888547570c75b79b60a951c22fd9741ffdce278696afbdcc957eb3c54dee752  ~/work/wsp/ck/dra187/policy/p0.ck
+66aa83e20604df7c518d2cb22984371fe2938aadbd66b1458c1faff61473c5fb  ~/work/wsp/ck/dra187/policy/p2.ck
