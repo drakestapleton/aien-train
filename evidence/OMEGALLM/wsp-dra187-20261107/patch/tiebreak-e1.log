@@ -1,0 +1,5 @@
+E1 hooks: 1 6 6 2000 1 7 11 2000
+save rc=0
+diff rc=0
+PASS f32_surviving=24576 changed=24576
+verify rc=0

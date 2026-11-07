@@ -9,10 +9,14 @@ Eligible: S control exact ≥ base S control exact (24/24). Base S: target 4/72,
 
 | Candidate | S target /72 | S control /24 | Changed weights | Eligible |
 |---|---|---|---|---|
-| E2 m=32 β=0.75 (`S-E2-m32-b750`) | 13 (L6 13/24) | 24 | 32 × 384 = 12,288 | yes, selected |
-| E1 k=2 α=2.00 (`S-E1-k2-a2000`) | 13 (L6 13/24) | 24 | 2 × 32 × 384 = 24,576 | yes, loses the tie (more weights) |
-| E1+E2: E1 k=2 α=2.00 with E2 m=32 β=0.75 (`S-E1E2-k2a2000-m32b750`) | 15 (L6 13/24, L7 2/24) | 18 | 36,864 | no (control 18 < 24) |
+| E2 m=32 β=0.75 (`S-E2-m32-b750`) | 13 (L6 13/24) | 24 | 12,288 measured (`wpatch verify`: changed=12288, f32_surviving=12288) | yes, selected |
+| E1 k=2 α=2.00 (`S-E1-k2-a2000`) | 13 (L6 13/24) | 24 | 24,576 measured (`wpatch verify`: changed=24576, f32_surviving=24576) | yes, loses the tie (more weights) |
+| E1+E2: E1 k=2 α=2.00 with E2 m=32 β=0.75 (`S-E1E2-k2a2000-m32b750`) | 15 (L6 13/24, L7 2/24) | 18 | not measured (ineligible) | no (control 18 < 24) |
 | Higher S targets (E2 m=8 β=0.25: 18, m=4 β=0: 18, m=8 β=0.5: 16, …) | 14 to 18 | 13 to 22 | | no |
+
+Changed-weight counts: first written as nominal row counts (head size 384 / 12 heads = 32, `model.om:233`),
+then measured by saving each edit in f64 and running `wpatch diff` and `verify` against round40
+(`patch/roundtrip.log`, `patch/tiebreak-e1.log`); measured equals nominal for both. The tie-break is unchanged.
 
 Best E1 and best E2 for the combined candidate were each taken by the section 4 rule within their family.
 37 edit candidates were scored on S (limit 40). All S outputs: `runs/out/`, `runs/search-runs.jsonl`,

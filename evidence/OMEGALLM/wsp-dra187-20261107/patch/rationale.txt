@@ -1,0 +1,1 @@
+DRA-187: suppress the 32 MLP output rows (w2) whose mean part on D digit-copy failure rows is most negative, scale 0.75, so the length prior no longer ends 6-digit IDs early. Selected on S by the PREREG section 4 rule (FREEZE.md). Optimizer policy 0 (Adam m and v kept).

@@ -1,0 +1,20 @@
+== show
+rc=0
+== validate
+PASS
+rc=0
+== apply
+PASS
+rc=0
+== verify
+PASS f32_surviving=12288 changed=12288
+rc=0
+== revert
+PASS
+rc=0
+== sha256
+7c7b5b5260f2d9453b6076b64e7f23e88341d96498584f2dfaa229c31ad2e346  /home/drakestapleton/.local/share/omega-tool-model/round40/model.ck
+f451ad120ab644ea81d674c8d4d00814a989812e8569d825f589a4df84241477  /home/drakestapleton/work/wsp/ck/dra187/edit.ck
+f451ad120ab644ea81d674c8d4d00814a989812e8569d825f589a4df84241477  /home/drakestapleton/work/wsp/ck/dra187/applied.ck
+7c7b5b5260f2d9453b6076b64e7f23e88341d96498584f2dfaa229c31ad2e346  /home/drakestapleton/work/wsp/ck/dra187/reverted.ck
+ca6dbf9a32395ef7c84dab780e3678ea43652663238efdf636966ba39714af9c  /home/drakestapleton/work/wsp/ck/dra187/patch/ca6dbf9a32395ef7c84dab780e3678ea43652663238efdf636966ba39714af9c.wp
