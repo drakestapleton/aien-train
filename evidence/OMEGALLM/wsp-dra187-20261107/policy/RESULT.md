@@ -15,5 +15,5 @@ MEASURED 2026-11-07 on pool core 19 (wpolicy c2da4db5, wprobe cdfd3150, ollm 819
 | P2 (m, v zeroed) | 12288 | 1.000000028 | 0.040088160 |
 
 Reading: after one step the edit is intact under both policies (survival 1 to 8 digits). Zeroing m and v
-lets the first step move edited weights more (up to 4.0% against 0.51%), since Adam's first step from zero
-state is about the learning rate in each coordinate. One step only; longer training is not measured here.
+lets the first step move edited weights more (largest relative change 4.0% against 0.51%). One step only;
+longer training is not measured here.
