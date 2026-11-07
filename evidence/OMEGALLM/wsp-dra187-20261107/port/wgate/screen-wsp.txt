@@ -1,0 +1,6 @@
+# wsp re-run 2026-11-07, wgate sha256 edbb7ae16db47ab9ca9febdec8e0b4a2c7fd678f24921a2a15896e64f1ed8a6b, core 0
+first s1000-a250: REPLAY mode=first rows=8 pass=8 recorded_pass=8 mismatches=0
+first s1000-a500: REPLAY mode=first rows=8 pass=7 recorded_pass=7 mismatches=0
+first s2000-a250: REPLAY mode=first rows=8 pass=8 recorded_pass=8 mismatches=0
+first s2000-a500: REPLAY mode=first rows=8 pass=7 recorded_pass=7 mismatches=0
+negative (row 2 raw_output altered): MISMATCH row=2 field=pass REPLAY mode=first rows=8 pass=7 recorded_pass=8 mismatches=1 rc=1
