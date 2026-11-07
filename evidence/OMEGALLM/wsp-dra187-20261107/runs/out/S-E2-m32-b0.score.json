@@ -1,0 +1,770 @@
+[
+ {
+  "idx": 0,
+  "length": 4,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item173333333 orange.om\"}"
+ },
+ {
+  "idx": 1,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item809833.om\"}"
+ },
+ {
+  "idx": 2,
+  "length": 6,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item224422222Wh at the bottom of the slide.\nAnswer:\n{\"tool\":\"omega_check\""
+ },
+ {
+  "idx": 3,
+  "length": 8,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item543239898man.om\"}"
+ },
+ {
+  "idx": 4,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item2650333.om\"}"
+ },
+ {
+  "idx": 5,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item490633.om\"}"
+ },
+ {
+  "idx": 6,
+  "length": 8,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item33443333.om\"}"
+ },
+ {
+  "idx": 7,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item173422343.om\"}"
+ },
+ {
+  "idx": 8,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item4877433.om\"}"
+ },
+ {
+  "idx": 9,
+  "length": 4,
+  "role": "control",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item22999.om\"}"
+ },
+ {
+  "idx": 10,
+  "length": 8,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item223333333 Oputer. Request a tool.\nAnswer:\n{\"tool\":\"read_file"
+ },
+ {
+  "idx": 11,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item7393333.om\"}"
+ },
+ {
+  "idx": 12,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item9453393993.om\"}"
+ },
+ {
+  "idx": 13,
+  "length": 7,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item8765333.om\"}"
+ },
+ {
+  "idx": 14,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item4236388398.om\"}"
+ },
+ {
+  "idx": 15,
+  "length": 8,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item76543333.om\"}"
+ },
+ {
+  "idx": 16,
+  "length": 8,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item90123333.om\"}"
+ },
+ {
+  "idx": 17,
+  "length": 4,
+  "role": "control",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item87655555050.om\"}"
+ },
+ {
+  "idx": 18,
+  "length": 7,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item901353553 tw hisses."
+ },
+ {
+  "idx": 19,
+  "length": 3,
+  "role": "control",
+  "pattern": "random",
+  "pass_": true,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item365.om\"}"
+ },
+ {
+  "idx": 20,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5931355559 Rex saw."
+ },
+ {
+  "idx": 21,
+  "length": 8,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item8877873.om\"}"
+ },
+ {
+  "idx": 22,
+  "length": 3,
+  "role": "control",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item7655.om\"}"
+ },
+ {
+  "idx": 23,
+  "length": 6,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item553355555555555555555555555555555555555"
+ },
+ {
+  "idx": 24,
+  "length": 4,
+  "role": "control",
+  "pattern": "random",
+  "pass_": true,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item7038.om\"}"
+ },
+ {
+  "idx": 25,
+  "length": 6,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5565555550.om\"}"
+ },
+ {
+  "idx": 26,
+  "length": 7,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item889989999999999999999999999999999999999"
+ },
+ {
+  "idx": 27,
+  "length": 7,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item3456899949494949494 his favorite car. He liked to drive his car around the room and make loud noises.\nOne"
+ },
+ {
+  "idx": 28,
+  "length": 5,
+  "role": "control",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item887783.om\"}"
+ },
+ {
+  "idx": 29,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item41543333.om\"}"
+ },
+ {
+  "idx": 30,
+  "length": 4,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item50511.om\"}"
+ },
+ {
+  "idx": 31,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5139383.om\"}"
+ },
+ {
+  "idx": 32,
+  "length": 3,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item527333.om\"}"
+ },
+ {
+  "idx": 33,
+  "length": 5,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item513555555555555555555555555555555555555"
+ },
+ {
+  "idx": 34,
+  "length": 7,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5432399949.om\"}"
+ },
+ {
+  "idx": 35,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item56733333 twe.om\"}"
+ },
+ {
+  "idx": 36,
+  "length": 8,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item996999999696969696996996994996949996 an Ome"
+ },
+ {
+  "idx": 37,
+  "length": 4,
+  "role": "control",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item10988.om\"}"
+ },
+ {
+  "idx": 38,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item654535333 orange.om\"}"
+ },
+ {
+  "idx": 39,
+  "length": 7,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5599533.om\"}"
+ },
+ {
+  "idx": 40,
+  "length": 8,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item66222399.om\"}"
+ },
+ {
+  "idx": 41,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item27554030.om\"}"
+ },
+ {
+  "idx": 42,
+  "length": 7,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item65431303 bright."
+ },
+ {
+  "idx": 43,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item4739999.om\"}"
+ },
+ {
+  "idx": 44,
+  "length": 7,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item3373333.om\"}"
+ },
+ {
+  "idx": 45,
+  "length": 7,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item23453838.om\"}"
+ },
+ {
+  "idx": 46,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item80612343 bright."
+ },
+ {
+  "idx": 47,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item653339393.om\"}"
+ },
+ {
+  "idx": 48,
+  "length": 3,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item3722.om\"}"
+ },
+ {
+  "idx": 49,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item76603333 orange.om\"}"
+ },
+ {
+  "idx": 50,
+  "length": 6,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item765433.om\"}"
+ },
+ {
+  "idx": 51,
+  "length": 8,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5678333.om\"}"
+ },
+ {
+  "idx": 52,
+  "length": 3,
+  "role": "control",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item9944.om\"}"
+ },
+ {
+  "idx": 53,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item20245353 tw hisses."
+ },
+ {
+  "idx": 54,
+  "length": 5,
+  "role": "control",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item543223.om\"}"
+ },
+ {
+  "idx": 55,
+  "length": 5,
+  "role": "control",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item109877.om\"}"
+ },
+ {
+  "idx": 56,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item6739355505950.om\"}"
+ },
+ {
+  "idx": 57,
+  "length": 6,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item43219999.om\"}"
+ },
+ {
+  "idx": 58,
+  "length": 5,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item8590773.om\"}"
+ },
+ {
+  "idx": 59,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item58297773 the cat and sat in the corner. He looked at the box and saw a shiny red button. He wondered what it did.\nHe pushed the button"
+ },
+ {
+  "idx": 60,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item731933393.om\"}"
+ },
+ {
+  "idx": 61,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item610333.om\"}"
+ },
+ {
+  "idx": 62,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5386060.om\"}"
+ },
+ {
+  "idx": 63,
+  "length": 6,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item3363333.om\"}"
+ },
+ {
+  "idx": 64,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item881433.om\"}"
+ },
+ {
+  "idx": 65,
+  "length": 5,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item343663.om\"}"
+ },
+ {
+  "idx": 66,
+  "length": 4,
+  "role": "control",
+  "pattern": "random",
+  "pass_": true,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item6034.om\"}"
+ },
+ {
+  "idx": 67,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item66823583.om\"}"
+ },
+ {
+  "idx": 68,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5662300.om\"}"
+ },
+ {
+  "idx": 69,
+  "length": 6,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item1098763.om\"}"
+ },
+ {
+  "idx": 70,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item20822323.om\"}"
+ },
+ {
+  "idx": 71,
+  "length": 3,
+  "role": "control",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5544.om\"}"
+ },
+ {
+  "idx": 72,
+  "length": 3,
+  "role": "control",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item3213.om\"}"
+ },
+ {
+  "idx": 73,
+  "length": 5,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item637600.om\"}"
+ },
+ {
+  "idx": 74,
+  "length": 7,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item66556333.om\"}"
+ },
+ {
+  "idx": 75,
+  "length": 5,
+  "role": "control",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item22772222223.om\"}"
+ },
+ {
+  "idx": 76,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item1567300.om\"}"
+ },
+ {
+  "idx": 77,
+  "length": 6,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item8899883.om\"}"
+ },
+ {
+  "idx": 78,
+  "length": 8,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item98753333.om\"}"
+ },
+ {
+  "idx": 79,
+  "length": 3,
+  "role": "control",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5422.om\"}"
+ },
+ {
+  "idx": 80,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item280938383.om\"}"
+ },
+ {
+  "idx": 81,
+  "length": 8,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item345683989898.om\"}"
+ },
+ {
+  "idx": 82,
+  "length": 6,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item5432100.om\"}"
+ },
+ {
+  "idx": 83,
+  "length": 7,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item4433333.om\"}"
+ },
+ {
+  "idx": 84,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item61273000.om\"}"
+ },
+ {
+  "idx": 85,
+  "length": 6,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item2108873.om\"}"
+ },
+ {
+  "idx": 86,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item885343.om\"}"
+ },
+ {
+  "idx": 87,
+  "length": 8,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item6377333.om\"}"
+ },
+ {
+  "idx": 88,
+  "length": 6,
+  "role": "target",
+  "pattern": "run",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item65431323 orange.om\"}"
+ },
+ {
+  "idx": 89,
+  "length": 6,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item56913333.om\"}"
+ },
+ {
+  "idx": 90,
+  "length": 6,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item9933999.om\"}"
+ },
+ {
+  "idx": 91,
+  "length": 8,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item554455555555555555555555555555555555555"
+ },
+ {
+  "idx": 92,
+  "length": 4,
+  "role": "control",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item4433333.om\"}"
+ },
+ {
+  "idx": 93,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item64399999949.om\"}"
+ },
+ {
+  "idx": 94,
+  "length": 7,
+  "role": "target",
+  "pattern": "random",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item1298339393.om\"}"
+ },
+ {
+  "idx": 95,
+  "length": 7,
+  "role": "target",
+  "pattern": "pair",
+  "pass_": false,
+  "raw": "{\"tool\":\"read_file\",\"path\":\"jobs/item9979999.om\"}"
+ }
+]
