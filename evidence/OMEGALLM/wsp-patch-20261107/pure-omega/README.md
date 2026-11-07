@@ -93,6 +93,54 @@ applied checkpoint equals the bytes wpcheck built from the request, with SHA-256
 `95c8676227161d5fd425082462333a9180fe0c870478b69446bbf92678f47eac`, the same
 value as the earlier Python-driver review run. Result: PASS.
 
+## Build without tests/omegallm/build.sh
+
+wpbuild no longer runs `tests/omegallm/build.sh`, `/bin/sh` or `/usr/bin/env`.
+It checks the compiler pin itself, builds wpcheck first, checks the three net
+sources with `wpcheck sum` (the vendored Omega SHA-256) against the pins of the
+aarch64 ollm build, and composes `OUT/ollm.om` in Omega: the line `om2`, then
+`native/omegallm/` net/http.om net/json.om net/jsonw.om math.om data.om
+lpool.om model.om adam.om ckpt.om bpe.om cli.om lio.om serve.om nogpu.om, plain
+concatenation. wpcheck gained the `sum FILE` mode and nothing else. The
+sections above are the earlier receipts and stay as they were; their wpcheck
+binary was the one before the `sum` mode.
+
+```text
+taskset -c 0 nice -n 19 ../omega-mv/seed/out/omc < tools/omegallm/wpatch/wpbuild.om > /tmp/wpp/wpbuild2
+exit 0; wpbuild binary SHA-256 65f8fe4bb58209b5aeb470db9ba10a031c3c300cea6b2220706b994266e1fbd1
+taskset -c 0 nice -n 19 /tmp/wpp/wpbuild2 . /tmp/wpp/out3 ../omega-mv/seed/out/omc ../omega-mv 0
+exit 0; build2.log, last line WPBUILD PASS
+```
+
+| Output | SHA-256 | Earlier shell build |
+| --- | --- | --- |
+| ollm.om | `2d13b609945a97ad95dba8626e67588d87c6aec64043affbaf4c107af246eb96` | same bytes (cmp) |
+| ollm | `819664d5a2284189cd9baca67681675ed2b4685e19d1d976ce071b0f6fcaa5ea` | same bytes (cmp) |
+| wpatch | `bf993a780c7421cc2cd23d42fef5692135e9bd339f19a90059d4ef7f17be0847` | same bytes (cmp) |
+| wpatch-all.om | `7e8b3ca2cf378af25029ce42ca6c760c880fa3612691216e2f2339c369c22591` | same bytes (cmp) |
+| wpcheck | `709f25cca806cab9415e206e15291e52307a09951bcb0a86cd90b8858c6f4bda` | new |
+| wpcheck-all.om | `2354de3f8c702ac433a78883356bcfbd6c015f2a950667fa644488fe055a8936` | new |
+
+The earlier shell build is `/home/drakestapleton/work/wsp/wpatch-build`, whose
+`ollm.om` was written by `tests/omegallm/build.sh` (aarch64). Result: PASS.
+
+`sum.log`: `wpcheck sum` equals sha256sum on the three net files, `model.om`,
+the tampered json.om and an empty file; a missing file exits 1 and a missing
+argument exits 2. Result: PASS.
+
+`small2.log`: `wpcheck small` with the new build, exit 0, last line
+`WPCHECK PASS checks=698 commands=117` (1.27 s wall on core 0, small2.time).
+Result: PASS. The real round40 run was not repeated with this wpcheck (NOT_RUN).
+
+Negative controls:
+
+| Control | Input | Result |
+| --- | --- | --- |
+| net-tamper | a copy of the repository tree with one space appended to `native/omegallm/net/json.om` | exit 3, `WPBUILD FAIL net source digest differs from the pin: .../net/json.om`; no ollm.om, ollm or wpatch written |
+| omc-tamper | a copy of omc with one zero byte appended, passed as OMC | exit 3, `WPBUILD FAIL omc digest differs from the pin`; OUT left empty |
+
+Both controls: PASS (the change was refused).
+
 ## Labels
 
 Host CPU execution only. This is not GPU qualification, a model-quality result,

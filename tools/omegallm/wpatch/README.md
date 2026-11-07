@@ -28,35 +28,50 @@ taskset -c 0 nice -n 19 /tmp/wpbuild . "$HOME/work/wsp/wpatch-build" "$OMC" ../o
 Arguments are `REPO OUT OMC OMEGA_MV CORE`; all five are required. OUT is created
 when absent. The driver:
 
-1. builds ollm with the repository's `tests/omegallm/build.sh` (TARGET=aarch64),
-   which checks the compiler pin and writes `OUT/ollm.om` and `OUT/ollm`;
+1. requires the compiler's SHA-256 to equal the pin below;
 2. extracts `om/sha256/sha256-om2.om` at the omega-mv pin with git and requires
    its SHA-256 to equal the pin below;
 3. vendors it in Omega: the SHA layout goes before every function, `export fn`
    becomes `fn`, and SHA private symbols receive a `ws` prefix. The exact source
    transformation is written to `OUT/sha256.diff` as a review record;
-4. composes `OUT/wpatch-all.om` (SHA layout, ollm with its entry point renamed
-   `wpollm`, SHA functions, `wpatch.om`) and `OUT/wpcheck-all.om` (SHA layout, SHA
-   functions, `wpcheck.om`);
-5. compiles both on CORE, then prints the SHA-256 of the compiler, the SHA source,
-   both compositions and both binaries, and ends with `WPBUILD PASS`.
+4. composes `OUT/wpcheck-all.om` (SHA layout, SHA functions, `wpcheck.om`) and
+   compiles it to `OUT/wpcheck`;
+5. checks the three vendored net sources with `OUT/wpcheck sum`, the Omega
+   SHA-256, against their pins (below);
+6. composes `OUT/ollm.om` in Omega exactly as the aarch64 ollm build does: the
+   line `om2`, then these files from `native/omegallm/` concatenated in order:
+   `net/http.om net/json.om net/jsonw.om math.om data.om lpool.om model.om
+   adam.om ckpt.om bpe.om cli.om lio.om serve.om nogpu.om`; compiles it to
+   `OUT/ollm`;
+7. composes `OUT/wpatch-all.om` (SHA layout, ollm with its entry point renamed
+   `wpollm`, SHA functions, `wpatch.om`) and compiles it to `OUT/wpatch`;
+8. prints the SHA-256 of the compiler, the SHA source, `ollm.om`, ollm, both
+   other compositions and both other binaries, and ends with `WPBUILD PASS`.
 
-Exit codes: 0 PASS, 2 usage, 3 SHA source digest differs from the pin, 4 the
+Every compile runs on CORE. Exit codes: 0 PASS, 2 usage, 3 a pinned digest
+differs (compiler, SHA source or a net source; the line names which), 4 the
 ollm source does not hold exactly one `fn main to int`, 5 I/O or capacity, 6 a
 host tool failed (its status is printed), otherwise the compiler's own status.
-`native/omegallm` is never changed. The `wpatch` binary and `wpatch-all.om` are
-byte-identical to the earlier shell build (SHA-256 below).
+`native/omegallm` is never changed. The `ollm`, `ollm.om`, `wpatch` and
+`wpatch-all.om` outputs are byte-identical to the earlier shell build (SHA-256
+below).
 
 Compiler: omega-mv `e5b32567a7aff3ce594e3254a622a846a6cd190b`, omc SHA-256
 `2c82480596bbdc50cda9626866209ef662d5834f278f839ff4ce0250c495029f`.
 SHA source: `om/sha256/sha256-om2.om` at that revision, SHA-256
 `dbf002dd6aa36585632b9d01d98ac3f0bd2fa0f0475082940de53638847994bb`.
+Net source pins (SHA-256): `net/http.om`
+`aff258ecd3858454056811a5e6fe1f660f9d650a7207d6c41885105110e046a7`,
+`net/json.om` `456254fc754ea35103ced480407b24fc1a3896d094b90ae0e9623e7b6594e2d2`,
+`net/jsonw.om` `464f649e8207495f5d67fe8795d31e42ea3ccebd9ed547274dab802d4f7c5f21`.
+ollm: SHA-256 `819664d5a2284189cd9baca67681675ed2b4685e19d1d976ce071b0f6fcaa5ea`,
+from `ollm.om` SHA-256 `2d13b609945a97ad95dba8626e67588d87c6aec64043affbaf4c107af246eb96`.
 wpatch: SHA-256 `bf993a780c7421cc2cd23d42fef5692135e9bd339f19a90059d4ef7f17be0847`,
 from `wpatch-all.om` SHA-256 `7e8b3ca2cf378af25029ce42ca6c760c880fa3612691216e2f2339c369c22591`.
 
 Host tools the build driver runs (pinned build tools, not product code): the
-compiler, `/bin/sh` for `tests/omegallm/build.sh`, `/usr/bin/env`, git,
-sha256sum, diff, taskset and nice.
+compiler, git, sha256sum (for the compiler and SHA source pins, which cannot be
+checked by the SHA they are about to build), diff, taskset and nice.
 
 ## Commands
 
@@ -136,6 +151,11 @@ test; for each child process its argument list, its stdout as `| ` lines, and
 `WPCHECK PASS checks=N commands=M` or `WPCHECK FAIL ...`. Children run through
 fork, execprog and waitpid with an empty environment and stdout captured through
 a pipe.
+
+`wpcheck sum FILE` prints the Omega SHA-256 of FILE (the vendored SHA, not the
+ORACLE) as 64 hex digits and a newline. wpbuild uses it for the net source pins.
+An unreadable FILE is a FAIL with exit 1; an empty FILE gives the digest of no
+bytes.
 
 The small mode trains an own-model small checkpoint, runs every command and all
 three optimizer policies, parses every manifest, tensor record, entry and binding

@@ -1,0 +1,37 @@
+$ wpcheck sum native/omegallm/net/http.om
+aff258ecd3858454056811a5e6fe1f660f9d650a7207d6c41885105110e046a7
+exit=0
+$ sha256sum native/omegallm/net/http.om
+aff258ecd3858454056811a5e6fe1f660f9d650a7207d6c41885105110e046a7  native/omegallm/net/http.om
+$ wpcheck sum native/omegallm/net/json.om
+456254fc754ea35103ced480407b24fc1a3896d094b90ae0e9623e7b6594e2d2
+exit=0
+$ sha256sum native/omegallm/net/json.om
+456254fc754ea35103ced480407b24fc1a3896d094b90ae0e9623e7b6594e2d2  native/omegallm/net/json.om
+$ wpcheck sum native/omegallm/net/jsonw.om
+464f649e8207495f5d67fe8795d31e42ea3ccebd9ed547274dab802d4f7c5f21
+exit=0
+$ sha256sum native/omegallm/net/jsonw.om
+464f649e8207495f5d67fe8795d31e42ea3ccebd9ed547274dab802d4f7c5f21  native/omegallm/net/jsonw.om
+$ wpcheck sum native/omegallm/model.om
+7cb39dcae1cbe9d304c612072ab443e62289bede3d14dda2206a1fcbd2d1fb55
+exit=0
+$ sha256sum native/omegallm/model.om
+7cb39dcae1cbe9d304c612072ab443e62289bede3d14dda2206a1fcbd2d1fb55  native/omegallm/model.om
+$ wpcheck sum /tmp/wpp/tamper/native/omegallm/net/json.om
+93ec5cff84545f7d0f3aa411d8be8b1b9710c090b8fa9d0c71f3bdb20d18c0db
+exit=0
+$ sha256sum /tmp/wpp/tamper/native/omegallm/net/json.om
+93ec5cff84545f7d0f3aa411d8be8b1b9710c090b8fa9d0c71f3bdb20d18c0db  /tmp/wpp/tamper/native/omegallm/net/json.om
+$ wpcheck sum /tmp/wpp/empty
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+exit=0
+$ sha256sum /tmp/wpp/empty
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /tmp/wpp/empty
+$ wpcheck sum /nonexistent
+FAIL /nonexistent: I/O failure
+WPCHECK FAIL checks=0 commands=0
+exit=1
+$ wpcheck sum
+usage: wpcheck small BUILD WORK ORACLE | wpcheck real BUILD WORK ORACLE CK | wpcheck sum FILE
+exit=2
