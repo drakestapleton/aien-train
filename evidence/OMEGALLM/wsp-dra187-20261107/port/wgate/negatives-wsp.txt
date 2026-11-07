@@ -1,0 +1,4 @@
+# wsp re-run 2026-11-07, wgate sha256 edbb7ae16db47ab9ca9febdec8e0b4a2c7fd678f24921a2a15896e64f1ed8a6b
+regression row 3 raw_output altered: MISMATCH row=3 field=pass MISMATCH row=3 field=compile_rc MISMATCH row=3 field=run_rc REPLAY mode=probe rows=685 pass=684 recorded_pass=685 mismatches=3 rc=1
+dev-jobs row 5 recorded pass=false: MISMATCH row=5 turn=0 field=pass REPLAY mode=jobs rows=84 pass=84 recorded_pass=83 mismatches=1 rc=1
+run outside a spark window: REFUSED: SPARK_WINDOW is not set; run inside a spark window rc=3 created=no
