@@ -3,14 +3,14 @@
     "generated": {
       "children": [],
       "children_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "compiled_at": "2026-11-07T06:23:55Z",
+      "compiled_at": "2026-11-05T22:55:16Z",
       "compiler": "crumb-compile/1",
-      "digest": "sha256:2944a33d5e928e6e42741fe08b3d06536b4e88006a0bce418b20988782f4ee01",
+      "digest": "sha256:8261b321184c53b81cb8358786333c95feb69e1d4806407069b9f9c590736594",
       "evidence_files": 0,
       "evidence_root": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "files": 9,
-      "generated_at_commit": "83446ad39ef2a6efdf5ab5eae5944eab20d608a3",
-      "source_tree": "sha256:699bf4298687d292b360a4dab9ba09fb9af1eac93a1d906ed512e9d349a9be90"
+      "files": 7,
+      "generated_at_commit": "cf6bef1823fe0ea53d397956e91233941e52c8ce",
+      "source_tree": "sha256:2bc50ab843a4a98cf4c32efb646c9d4b9063832b1dad7a73f320167b8aa7296a"
     }
   },
   "name": "omegallm-docs",
