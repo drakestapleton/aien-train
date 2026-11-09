@@ -1,0 +1,17 @@
+failing-write control (OUT or raw_log = /dev/full, every write returns ENOSPC):
+44a60e41 OUT=/dev/full: rc=0, no stderr (all rows lost silently)
+44a60e41 raw_log=/dev/full: rc=0, 1 row in OUT (raw records lost silently)
+e0105902 OUT=/dev/full: rc=4, stderr 'ctlsamp: write to output failed or was short'
+e0105902 raw_log=/dev/full: rc=4, 0 rows, same stderr
+
+e0105902 controls:
+spill to /dev/full (both-long): rc=4
+both-long: rc=0 bytes=99599 parse=ok lens=[8182,8180]
+normal+raw: rc=0 rows=2 rawlog_bytes=15000
+key paths identical to 44a60e41
+linger: rc=0 wall_ms=9007 ups_error=timeout
+cr: rc=0 parses=yes pstate="P\u0001\t\"\\0\r"
+20-digit: rc=2
+endless writer: rc=0 ups_error: timeout,truncated timeout,truncated 
+no args: rc=2
+slow-stall: rc=0 gpu-launch gaps_s: 8.038 5.000 5.000 5.000 

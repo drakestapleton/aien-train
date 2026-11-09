@@ -60,6 +60,7 @@ The child processes get an empty environment. Run it on core 0 at nice 19, as ab
 | 0 | all rows written |
 | 2 | usage error, or OUT or raw_log could not be opened |
 | 3 | a kernel file (`/proc/...`) could not be read; the old Python sampler crashed here too |
+| 4 | a write to OUT or raw_log failed or came back short (for example a full disk); rows before the failing one are complete, the failing row may be partial |
 
 A failing `nvidia-smi` or `upsc` is not an exit: it is recorded in the row (next section).
 

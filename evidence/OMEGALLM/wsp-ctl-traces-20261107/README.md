@@ -107,12 +107,12 @@ version (`-f834`) as the before case (`negctl-exits.txt` has the exits and wall 
 
 ## Schedule fix and review fixes: `gate-om-sched-20261109/`
 
-Final source `ctlsamp.om` sha256 `364c3c70f526b5cc9c2f013a7d70beabb02641817b989aed62ec27ce937e2a1c`,
-binary sha256 `44a60e411abc0f1128c3c1cf9dd66a179e14a3df9f9666de1cec391a24de4b87`, same omc.
+Final source `ctlsamp.om` sha256 `8b08191fcc3c1a60d9117bf18f3128c4a6f56b7e1ebe7843b654aac2a81335fd`,
+binary sha256 `e0105902b2c59c684714876c4ade8aac2ad15de6a3bdf28373167674e852d0d0`, same omc.
 `binaries.sha256` names every build used below: `7a902cd0` (before, the drain-fix build above),
 `c7d19915` (schedule fix only), `9252f9e0` (schedule fix plus the bay 12 fixes, called `fin` in
-`review-fix.txt` and `gpu-launch-gaps.txt`), `ed07511b` (adds the launch guard, called `g`; the
-final 30 minute run) and `44a60e41` (final, item 6). All runs on core 0 at nice 19, MEASURED 2026-11-09.
+`review-fix.txt` and `gpu-launch-gaps.txt`), `ed07511b` (adds the launch guard, called `g`),
+`44a60e41` (item 6) and `e0105902` (final, item 8). All runs on core 0 at nice 19, MEASURED 2026-11-09.
 
 1. First real 30 minute run, before build `7a902cd0` (`run30-7a902cd0.jsonl`, 01:49:11Z to
    02:19:11Z, exit 0, 360 rows, no error key). Two samples were slow: seq 180 at 02:04:21Z cost
@@ -160,11 +160,25 @@ final 30 minute run) and `44a60e41` (final, item 6). All runs on core 0 at nice 
    controls in item 3 give the same results, the stall stand-in gives launch gaps 8.039, 5.001, 5.000,
    5.000 s (`gpu-launch-44a60e41.log`), and two real rows have the same key paths and value types as
    `ed07511b`. The spill path itself is exercised only by the both-long control above.
-7. Real 30 minute run of the final build `44a60e41` (`run30-44a60e41.jsonl`, 04:22:21Z to 04:52:21Z,
+7. Real 30 minute run of build `44a60e41` (`run30-44a60e41.jsonl`, 04:22:21Z to 04:52:21Z,
    exit 0, 360 rows, every row parses with jq, no sequence break, no error key, GPU keys in every
    row; largest row 1460 bytes, so no row reached the spill path). Wolfram: span 1795.153 s, row gap
    mean 5.0004 s, min 4.999 s, max 5.027 s, standard deviation 0.0024 s; sample cost min 84.9,
    median 92.6, mean 93.9, 95th percentile 101.0, max 238.5 ms.
+8. Failed or short writes (bay 10 review of `feb8632e`, MERGE with info 2). Every write to OUT and
+   raw_log ignored its result, so a full disk lost rows while the sampler still exited 0. Now each
+   write is checked (`wchk`); a failed or short write prints `ctlsamp: write to output failed or was
+   short` and exits 4. Control (`review-fix-write.txt`, every write to `/dev/full` returns ENOSPC):
+   OUT=/dev/full gave exit 0 and no message on `44a60e41`, exit 4 with the message on `e0105902`;
+   raw_log=/dev/full gave exit 0 on `44a60e41`, exit 4 on `e0105902`; the spill path with
+   OUT=/dev/full and both long fields gives exit 4. On `e0105902` the item 3 and item 6 controls give
+   the same results (both-long: one parsing row, fields 8182 and 8180 characters), the stall stand-in
+   gives launch gaps 8.038, 5.000, 5.000, 5.000 s (`gpu-launch-e0105902.log`), and two real rows with
+   a raw log have the same key paths as `44a60e41`. Real 30 minute run (`run30-e0105902.jsonl`,
+   05:07:04Z to 05:37:04Z): exit 0, 360 rows, every row parses, no sequence break, no error key, GPU
+   keys in every row, largest row 1463 bytes. Wolfram: span 1795.208 s, row gap mean 5.0006 s, min
+   4.999 s, max 5.055 s, standard deviation 0.0038 s; sample cost min 84.2, median 91.3, mean 94.1,
+   95th percentile 102.0, max 346.1 ms.
 
 Two partial runs of intermediate builds (`c7d19915`, `9252f9e0`) were stopped early when another fix
 landed and are not filed.
