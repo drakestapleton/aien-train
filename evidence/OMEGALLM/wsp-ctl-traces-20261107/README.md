@@ -159,9 +159,12 @@ final 30 minute run) and `44a60e41` (final, item 6). All runs on core 0 at nice 
    8182 and `ups_status` 8180 characters, all byte 1 (`t-long-44a60e41.jsonl`). On `44a60e41` the
    controls in item 3 give the same results, the stall stand-in gives launch gaps 8.039, 5.001, 5.000,
    5.000 s (`gpu-launch-44a60e41.log`), and two real rows have the same key paths and value types as
-   `ed07511b`. The 30 minute run (item 5) is on `ed07511b`; this change touches only how a full
-   buffer is written, which no row in that run reached (largest row 1463 bytes, MEASURED with awk
-   over `run30-ed07511b.jsonl`).
+   `ed07511b`. The spill path itself is exercised only by the both-long control above.
+7. Real 30 minute run of the final build `44a60e41` (`run30-44a60e41.jsonl`, 04:22:21Z to 04:52:21Z,
+   exit 0, 360 rows, every row parses with jq, no sequence break, no error key, GPU keys in every
+   row; largest row 1460 bytes, so no row reached the spill path). Wolfram: span 1795.153 s, row gap
+   mean 5.0004 s, min 4.999 s, max 5.027 s, standard deviation 0.0024 s; sample cost min 84.9,
+   median 92.6, mean 93.9, 95th percentile 101.0, max 238.5 ms.
 
 Two partial runs of intermediate builds (`c7d19915`, `9252f9e0`) were stopped early when another fix
 landed and are not filed.
