@@ -1,0 +1,2 @@
+WPBUILD FAIL net source digest differs from the pin: /tmp/wpp/tamper/native/omegallm/net/json.om
+exit=3
