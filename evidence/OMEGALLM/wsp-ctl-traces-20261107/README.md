@@ -107,12 +107,12 @@ version (`-f834`) as the before case (`negctl-exits.txt` has the exits and wall 
 
 ## Schedule fix and review fixes: `gate-om-sched-20261109/`
 
-Final source `ctlsamp.om` sha256 `71f67709cad45dece191fe46fee9ae91f41ec89ce1027191912a68fd8d28f389`,
-binary sha256 `ed07511b9b256f392640a0997316bce84782656b60f4e39a2a29311c0d0d9fa7`, same omc.
+Final source `ctlsamp.om` sha256 `364c3c70f526b5cc9c2f013a7d70beabb02641817b989aed62ec27ce937e2a1c`,
+binary sha256 `44a60e411abc0f1128c3c1cf9dd66a179e14a3df9f9666de1cec391a24de4b87`, same omc.
 `binaries.sha256` names every build used below: `7a902cd0` (before, the drain-fix build above),
 `c7d19915` (schedule fix only), `9252f9e0` (schedule fix plus the bay 12 fixes, called `fin` in
-`review-fix.txt` and `gpu-launch-gaps.txt`) and `ed07511b` (final, adds the launch guard, called `g`).
-All runs on core 0 at nice 19, MEASURED 2026-11-09.
+`review-fix.txt` and `gpu-launch-gaps.txt`), `ed07511b` (adds the launch guard, called `g`; the
+final 30 minute run) and `44a60e41` (final, item 6). All runs on core 0 at nice 19, MEASURED 2026-11-09.
 
 1. First real 30 minute run, before build `7a902cd0` (`run30-7a902cd0.jsonl`, 01:49:11Z to
    02:19:11Z, exit 0, 360 rows, no error key). Two samples were slow: seq 180 at 02:04:21Z cost
@@ -149,6 +149,19 @@ All runs on core 0 at nice 19, MEASURED 2026-11-09.
    span 1795.179 s, row gap mean 5.0005 s, min 4.999 s, max 5.037 s, standard deviation 0.0026 s;
    sample cost min 84.9, median 98.0, mean 106.9, 95th percentile 139.7, max 653.6 ms. No sample
    was slow in this window, so the catch-up and timeout paths were not exercised live.
+6. Output buffer overflow (bay 4 review of `58abacbe`, MERGE_AFTER_FIX). A control byte is written as
+   6 bytes (`\u00XX`), so two kept command outputs of 8192 bytes made of byte 1 need about 98 KB, more
+   than the 64 KiB row buffer `ob`: `ed07511b` stopped with exit 103 (trap 3) and wrote no row. Now
+   `oc` writes a full `ob` to the file of the record being built (`odst`: the trace file for a row,
+   the raw log for a raw record) and continues, so a long row goes out in more than one write and
+   nothing is cut. Control (`long-gpu.sh`, `long-ups.sh`, `review-fix-overflow.txt`):
+   `ed07511b` exit 103, 0 bytes; `44a60e41` exit 0, one 99597 byte row that parses, `gpu_pstate`
+   8182 and `ups_status` 8180 characters, all byte 1 (`t-long-44a60e41.jsonl`). On `44a60e41` the
+   controls in item 3 give the same results, the stall stand-in gives launch gaps 8.039, 5.001, 5.000,
+   5.000 s (`gpu-launch-44a60e41.log`), and two real rows have the same key paths and value types as
+   `ed07511b`. The 30 minute run (item 5) is on `ed07511b`; this change touches only how a full
+   buffer is written, which no row in that run reached (largest row 1463 bytes, MEASURED with awk
+   over `run30-ed07511b.jsonl`).
 
 Two partial runs of intermediate builds (`c7d19915`, `9252f9e0`) were stopped early when another fix
 landed and are not filed.

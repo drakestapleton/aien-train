@@ -14,7 +14,8 @@ setting. Each sample it:
   once, through `fork`, `pipefds`, `dupfd` and `execprog`, with stdout on a pipe and stderr on
   `/dev/null`;
 - runs `upsc spark` once the same way;
-- appends one JSON object per line to OUT.
+- appends one JSON object per line to OUT. A row longer than the 64 KiB output buffer (only possible
+  when command output is full of escaped control bytes) is written in more than one write, uncut.
 
 Timing uses `monons` (schedule and `sample_cost_us`) and `realns` (`ts_unix`, `ts_utc`). Each sample
 starts one interval after the previous sample started, or at once if the previous sample took longer
