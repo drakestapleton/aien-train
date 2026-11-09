@@ -1,4 +1,4 @@
-# AIEN Train (training our own language model on the Omega engine)
+# AIEN Train (training my own language model on the Omega engine)
 
 > Pre-alpha research repository. The goal is to train a language model on AIEN's own engine (Omega, no CUDA, no third-party training framework), starting on one DGX Spark (GB10). The repository contains research plans and bounded native components with focused host tests and evidence. These components do not constitute an integrated trainer, distributed transport, or hardware qualification.
 

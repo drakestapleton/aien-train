@@ -4,7 +4,7 @@
 
 1. What does the model write for these prompts? (`gen`)
 2. When it writes the wrong token, which parts of the model pushed it there? (`probe`, summed up by `rank`)
-3. What happens if we turn one part of the model up or down? (hooks on `gen` and `probe`, and `save`)
+3. What happens if I turn one part of the model up or down? (hooks on `gen` and `probe`, and `save`)
 4. Is the effect of an edit specific, or would any edit of the same size do it? (`controls`)
 5. Does an edit stay put when training continues? (`survive`)
 
