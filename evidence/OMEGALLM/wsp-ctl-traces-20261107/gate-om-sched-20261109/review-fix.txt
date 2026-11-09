@@ -1,0 +1,13 @@
+old linger: rc=0 wall_ms=17011 ups_error=none cost_ms=12004
+old ctrl: rc=0 jq-parses=yes
+old 20-digit interval: rc=101
+old 12-digit interval (>86400): rc=2
+fin linger: rc=0 wall_ms=9007 ups_error=timeout cost_ms=4003
+fin ctrl: rc=0 jq-parses=yes
+fin 20-digit interval: rc=2
+fin 12-digit interval (>86400): rc=2
+old cr: rc=0 parses=no pstate= status=
+fin cr: rc=0 parses=yes pstate="P\u0001\t\"\\0\r" status="OL\r"
+fin slow: rc=0 gaps_s: 8.042 5.000 5.000  costs_ms: 8041 6 5 6 
+fin endless writer: rc=0 ups_error: timeout,truncated timeout,truncated 
+fin no args: rc=2
