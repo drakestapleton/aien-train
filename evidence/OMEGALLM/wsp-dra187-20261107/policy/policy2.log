@@ -1,0 +1,7 @@
+diff2 rc=0 /home/drakestapleton/work/wsp/ck/dra187/patch2/baf7ec751774fc237a4c57c06a743f12a80862e72646946e4dd04022c2b31f9a.wp
+PASS
+apply2 rc=0
+PASS f32_surviving=12288 changed=12288
+verify2 rc=0
+45ceb29e2ac71388db02099fc07d96ec3e153fceac7d1662acdad9b3d00f4fac  /home/drakestapleton/work/wsp/ck/dra187/p2.ck
+baf7ec751774fc237a4c57c06a743f12a80862e72646946e4dd04022c2b31f9a  /home/drakestapleton/work/wsp/ck/dra187/patch2/baf7ec751774fc237a4c57c06a743f12a80862e72646946e4dd04022c2b31f9a.wp

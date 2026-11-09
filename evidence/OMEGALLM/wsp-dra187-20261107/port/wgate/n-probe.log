@@ -1,0 +1,4 @@
+MISMATCH row=3 field=pass
+MISMATCH row=3 field=compile_rc
+MISMATCH row=3 field=run_rc
+REPLAY mode=probe rows=685 pass=684 recorded_pass=685 mismatches=3

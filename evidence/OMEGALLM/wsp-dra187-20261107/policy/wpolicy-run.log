@@ -1,0 +1,9 @@
+PRE S 12288 1.000000000 0.000000000
+PREP base /home/drakestapleton/work/wsp/ck/dra187/policy/base.ck
+PREP p0 /home/drakestapleton/work/wsp/ck/dra187/policy/p0.ck
+PREP p2 /home/drakestapleton/work/wsp/ck/dra187/policy/p2.ck
+TRAIN base 0 /home/drakestapleton/work/wsp/ck/dra187/policy/base.train.log
+TRAIN p0 0 /home/drakestapleton/work/wsp/ck/dra187/policy/p0.train.log
+TRAIN p2 0 /home/drakestapleton/work/wsp/ck/dra187/policy/p2.train.log
+p0 S 12288 0.999999975 0.005137091
+p2 S 12288 1.000000028 0.040088160
