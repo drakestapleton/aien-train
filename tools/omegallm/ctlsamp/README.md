@@ -16,7 +16,13 @@ setting. Each sample it:
 - runs `upsc spark` once the same way;
 - appends one JSON object per line to OUT.
 
-Timing uses `monons` (schedule and `sample_cost_us`) and `realns` (`ts_unix`, `ts_utc`).
+Timing uses `monons` (schedule and `sample_cost_us`) and `realns` (`ts_unix`, `ts_utc`). Each sample
+starts one interval after the previous sample started, or at once if the previous sample took longer
+than the interval; there are no catch-up samples. Just before each `nvidia-smi` launch the sampler
+also waits until `interval_s` has passed since the previous launch, so launches are never closer than
+`interval_s` on its own clock, whatever the `/proc` reads before them cost (the child's own start
+adds a few milliseconds of spread: 4.996 to 5.003 s measured at a stand-in). A slow sample (a child at
+its 4 s deadline) delays later rows instead of bunching them.
 
 ## Build
 

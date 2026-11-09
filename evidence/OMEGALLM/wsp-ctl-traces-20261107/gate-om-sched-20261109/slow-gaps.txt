@@ -1,0 +1,2 @@
+old rc=0 gaps_s: 8.041 1.959 5.000  costs_ms: 8041 2 7 2  ups_error: timeout - - - 
+new rc=0 gaps_s: 8.047 5.000 5.000  costs_ms: 8046 2 2 7  ups_error: timeout - - - 

@@ -1,0 +1,5 @@
+g linger: rc=0 wall_ms=9010 ups_error=timeout cost_ms=4006
+g cr: rc=0 parses=yes pstate="P\u0001\t\"\\0\r" status="OL\r"
+g 20-digit interval: rc=2
+g endless writer: rc=0 ups_error: timeout,truncated timeout,truncated 
+g no args: rc=2

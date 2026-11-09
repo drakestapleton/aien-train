@@ -104,3 +104,51 @@ version (`-f834`) as the before case (`negctl-exits.txt` has the exits and wall 
    records) has the same 74 entry key and type signature as the old traces and as the first gate
    (`sig-compare.json`), and the Wolfram check of 71 values per row against `raw.log` finds no
    failure in any of the 6 rows (`oracle-seq0.wl` to `oracle-seq5.wl` and `.out`).
+
+## Schedule fix and review fixes: `gate-om-sched-20261109/`
+
+Final source `ctlsamp.om` sha256 `71f67709cad45dece191fe46fee9ae91f41ec89ce1027191912a68fd8d28f389`,
+binary sha256 `ed07511b9b256f392640a0997316bce84782656b60f4e39a2a29311c0d0d9fa7`, same omc.
+`binaries.sha256` names every build used below: `7a902cd0` (before, the drain-fix build above),
+`c7d19915` (schedule fix only), `9252f9e0` (schedule fix plus the bay 12 fixes, called `fin` in
+`review-fix.txt` and `gpu-launch-gaps.txt`) and `ed07511b` (final, adds the launch guard, called `g`).
+All runs on core 0 at nice 19, MEASURED 2026-11-09.
+
+1. First real 30 minute run, before build `7a902cd0` (`run30-7a902cd0.jsonl`, 01:49:11Z to
+   02:19:11Z, exit 0, 360 rows, no error key). Two samples were slow: seq 180 at 02:04:21Z cost
+   5359172 us and seq 329 at 02:16:52Z cost 10516901 us. The fixed timetable then fired catch-up
+   samples: row gaps 0.610 s after seq 180, and 0.131 s and 0.101 s after seq 329, so `nvidia-smi`
+   ran about 0.1 s apart against the 5 s machine rule. Wolfram on that trace: gap mean 4.99999 s,
+   min 0.101 s, max 15.385 s; sample cost median 92.6 ms, max 10517 ms. Seq 329 cost more than the
+   two 4 s drain deadlines allow and has no error key, which fits finding 1 below (a child that
+   ended its output and kept running) or CPU starvation on a busy core; the run's raw log (2.2 MB,
+   not filed) has no timestamps, so this is [INFERENCE], not attributed.
+2. Schedule fix. The next sample starts one interval after the current one started, not on a fixed
+   grid. Control (`stall-once.sh.tpl`: both stand-ins sleep 10 s on their first call only, 4 rows):
+   row gaps before 8.041, 1.959, 5.000 s; after 8.047, 5.000, 5.000 s (`slow-gaps.txt`,
+   `slow-7a902cd0.jsonl`, `slow-c7d19915.jsonl`).
+3. Bay 12 review of `7eeb625d` (MERGE_AFTER_FIX), its proposed patch applied unchanged, each finding
+   reproduced on the before build and rerun on the final build (`review-fix.txt`,
+   `review-fix-final.txt`):
+   - Child that closes stdout and lives 12 s (`linger.sh`): before, the sample took 12004 ms and the
+     row had no error key (`t-old-linger.jsonl`); final, 4006 ms and `"ups_error": "timeout"`.
+   - 20 digit interval: before exit 101 (trap 1); final exit 2 (usage).
+   - Control bytes in `nvidia-smi` and `upsc` output (`crgpu.sh`, `crups.sh`): before, the row is not
+     valid JSON (`t-old-cr.invalid-json.txt`); final, `"gpu_pstate": "P\u0001\t\"\\0\r"` and
+     `"ups_status": "OL\r"` parse.
+   - Final build also: endless writer `timeout,truncated` in both rows, exit 0; no arguments, exit 2.
+4. Launch guard. Sample starts were spaced, but the `/proc` reads before the `nvidia-smi` launch
+   take a variable time. The sampler now waits, just before each launch, until one interval has
+   passed since the previous launch. A stand-in that logs its own start time (`gpu-launch-log.sh`,
+   stall on the first call, 5 rows) measured launch gaps: before 8.042, 1.958, 5.052, 4.948 s;
+   `9252f9e0` 8.037, 5.001, 5.003, 4.998 s; final 8.037, 5.002, 5.003, 4.996 s
+   (`gpu-launch-gaps.txt`). The residual spread of a few ms is the child's own start time. A case
+   where slow `/proc` reads make the guard wait is NOT_RUN: the reads cannot be slowed on demand.
+5. Final real 30 minute run, build `ed07511b` (`run30-ed07511b.jsonl`, 02:29:36Z to 02:59:37Z,
+   exit 0, 360 rows, no sequence break, no error key, GPU and UPS keys in every row). Wolfram:
+   span 1795.179 s, row gap mean 5.0005 s, min 4.999 s, max 5.037 s, standard deviation 0.0026 s;
+   sample cost min 84.9, median 98.0, mean 106.9, 95th percentile 139.7, max 653.6 ms. No sample
+   was slow in this window, so the catch-up and timeout paths were not exercised live.
+
+Two partial runs of intermediate builds (`c7d19915`, `9252f9e0`) were stopped early when another fix
+landed and are not filed.
