@@ -1,0 +1,7 @@
+# appended by mac-ham/GpuWindows after restore.sh gave up at its 330 s cap (restore.txt is the script's own record, unchanged)
+answer_utc 2026-11-10T12:23:05Z (/health HTTP 200, uptime_s 1; /v1/models HTTP 200)
+stop_to_answer_s 394 (12:16:31Z -> 12:23:05Z)
+restore_s 345 (start 12:17:20Z -> answer 12:23:05Z): OVER the 300 s stop rule
+cause: attempts 1-4 (12:17:47Z, 12:18:24Z, 12:19:05Z, 12:19:58Z) exited 1 in about 1 s: qwen38 load failed: lm_head: omega_gpu rc=-4 (CHIP_FAIL: m16_native_create_channel: RM_ALLOC class 0xcec0 status 0x51); kernel NVRM NV_ERR_NO_MEMORY (0x51) from kgrctxAllocMainCtxBuffer. Restart=always retried every ~40 s (each retry re-runs the 37 GB weights sha256 check, ~38 s). Attempt 5 started 12:20:44Z, engine ready in 139.7 s at 12:23:04Z.
+unit after: MainPID=2352949 NRestarts=4 ActiveState=active SubState=running
+context: the same NVRM NO_MEMORY bursts appear in the kernel log at 05:54, 05:55, 05:58, 06:06, 06:08 CST, before any GpuWindows window, while the 35B was up; the only /dev/nvidia opener at 12:20Z was pid 68451 (protected omega-tool-model).

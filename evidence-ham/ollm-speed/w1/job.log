@@ -1,0 +1,9 @@
+pins: ~/work/hive/ham/OllmSpeed/b0/ollm-gb10=ce194d27c991b868 ~/work/hive/ham/OllmSpeed/b1/ollm-gb10=b7b4abcc28a577f9 ~/work/hive/ham/OllmSpeed/b1j/ollm-mut-j-gb10=a876770e3627a5bb ~/work/hive/ham/OllmSpeed/b1z/ollm-mut-z-gb10=c9752b6457a5442a 
+2026-11-10T12:11:02Z step b0-gscmp4 start
+2026-11-10T12:11:06Z step b0-gscmp4 rc=0
+2026-11-10T12:11:06Z step mutz-gscmp4 start
+2026-11-10T12:11:09Z step mutz-gscmp4 rc=40
+2026-11-10T12:11:09Z step b0-gsample-n64 start
+2026-11-10T12:11:11Z step b0-gsample-n64 rc=0
+2026-11-10T12:11:11Z step mode0-n250 start
+2026-11-10T12:11:14Z step mode0-n250 rc=0

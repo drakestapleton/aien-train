@@ -1,0 +1,9 @@
+stop_utc 2026-11-10T12:10:23Z
+start_utc 2026-11-10T12:11:16Z
+answer_utc 2026-11-10T12:14:09Z
+restore_s 173
+stop_to_answer_s 226
+health_ok 1
+health {"busy":true,"engine":"omega-qwen38","model":"qwen3.6-35b-a3b-fp8","status":"ok","uptime_s":0}
+models_http 200
+unit MainPID=684908 NRestarts=0 ActiveState=active SubState=running 
