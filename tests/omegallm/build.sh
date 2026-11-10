@@ -21,7 +21,9 @@
 # ocpumain (exactly one line) and gg.om's main adds the GPU commands gcmp, gcmp2, gtrain, gacmp,
 # gtrainf, geval and gprof on the raw NVIDIA driver (no CUDA). gpu/context.om, vector.om and launch.om are vendored
 # unmodified from aien-dev/CUDApp dcba8bb8 (native/nvrm/context.om, native/blackwell/vector.om and
-# launch.om). The output is ollm-gb10; mutant g (gg.om OMUTG) breaks the attention DK backward for
+# launch.om). gpu/batch.om is vendored unmodified from CUDApp branch ham/launch-batch 3b4f5807
+# (native/blackwell/batch.om, not merged in CUDApp; PROPOSED): one submission per batch, used only by
+# gdbench modes 5 and 6. The output is ollm-gb10; mutant g (gg.om OMUTG) breaks the attention DK backward for
 # gcmp and gcmp2, mutant h (gr.om OMUTH) sets the on-chip Adam beta1 to 0.8 for gacmp, mutant m
 # (gk.om OMUTM) makes the chip's fused dF ReLU mask (GEMM epilogue ep 2) FP > 2^-10 while its forward
 # and FP stay unchanged,
@@ -80,7 +82,7 @@ OUT=${OUT:-$here/../build}
 CORE=${CORE:-6}
 mut= kind=
 if [ $# -ge 1 ]; then
-  { [ "$1" = --mutant ] || [ "$1" = --variant ]; } && [ $# -eq 2 ] || { echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z | --variant h5|h7|r0|bx]" >&2; exit 2; }
+  { [ "$1" = --mutant ] || [ "$1" = --variant ]; } && [ $# -eq 2 ] || { echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i | --variant h5|h7|r0|bx]" >&2; exit 2; }
   kind=$1 mut=$2
 fi
 got=$(sha256sum "$OMC" | cut -d' ' -f1)
@@ -112,7 +114,7 @@ if [ "$TARGET" = gb10 ]; then
   [ "$n" = 1 ] || { echo "MAIN_COUNT $n, want 1" >&2; exit 4; }
   sed 's/^fn main to int$/fn ocpumain to int/' "$OUT/ollm.om" > "$OUT/ollm.tmp.om"
   g=$src/gpu
-  cat "$OUT/ollm.tmp.om" "$g/context.om" "$g/vector.om" "$g/launch.om" "$g/gk.om" "$g/gr.om" "$g/gb.om" "$g/gg.om" > "$OUT/ollm.om"
+  cat "$OUT/ollm.tmp.om" "$g/context.om" "$g/vector.om" "$g/launch.om" "$g/batch.om" "$g/gk.om" "$g/gr.om" "$g/gb.om" "$g/gg.om" > "$OUT/ollm.om"
   rm -f "$OUT/ollm.tmp.om"
 fi
 case "$kind$mut" in
@@ -142,11 +144,12 @@ case "$kind$mut" in
   --mutanty) pat='s/^const OWC ulong 15833472$/const OWC ulong 8400/;s/^const OGC ulong 15833472$/const OGC ulong 5000/;s/^const OAC ulong 15016192$/const OAC ulong 12344/;s/^const OMUTY ulong 1$/const OMUTY ulong 0/' want=4 ;;
   --mutantz) pat='s/^const OMUTZ ulong 1$/const OMUTZ ulong 0/' want=1 ;;
   --mutantj) pat='s/^const OMUTJ ulong 1$/const OMUTJ ulong 0/' want=1 ;;
+  --mutanti) pat='s/^const OMUTI ulong 1$/const OMUTI ulong 0/' want=1 ;;
   --varianth5) pat='s/^const GCH f64 0\.000001$/const GCH f64 0.00001/;s/^const GCH2 f64 0\.00000025$/const GCH2 f64 0.00001/' want=2 ;;
   --varianth7) pat='s/^const GCH f64 0\.000001$/const GCH f64 0.0000001/;s/^const GCH2 f64 0\.00000025$/const GCH2 f64 0.0000001/' want=2 ;;
   --variantr0) pat='s/^const OKREU ulong 1$/const OKREU ulong 0/' want=1 ;;
   --variantbx) pat='s/^const OWC ulong 15833472$/const OWC ulong 8400/;s/^const OGC ulong 15833472$/const OGC ulong 5000/;s/^const OAC ulong 15016192$/const OAC ulong 12344/' want=3 ;;
-  *) echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z | --variant h5|h7|r0|bx]" >&2; exit 2 ;;
+  *) echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i | --variant h5|h7|r0|bx]" >&2; exit 2 ;;
 esac
 if [ -n "$mut" ]; then
   [ "$kind" = --mutant ] && name=ollm-mut-$mut || name=ollm-var-$mut
