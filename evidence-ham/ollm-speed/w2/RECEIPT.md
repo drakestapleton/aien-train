@@ -31,3 +31,11 @@ Derived (WolframLanguageEvaluator over the GD and GP id 20 lines; m0 from `../w1
 - Status: lever ggdfwd and batched submission EXERCISED on the GB10 with bit parity and their red control; BF16 FAILS BFTOL. Shared machine; not QUALIFIED; nothing merged by this receipt.
 
 Note: in job.log and open.txt the home directory prefix was replaced by ~ before commit (no other change).
+
+## BF16 lever (mode 4): FAIL, kept as FAIL (2026-11-10, per Main: tolerance unchanged)
+Measured: max |BF16 ggdfwd - f32 ggfwd| over 250 steps x 4096 logits = 0.291605949 nats (step maxima: median 66516399 e-9 nats; 2 of 250 steps above 0.25 nats: 0.264951705 and 0.291605949). BFTOL 0.25 nats was declared before the run. No step diverged (the one token difference, step 126, had a margin of 0.0079 nats < 2 BFTOL).
+For mode 4 to pass, one of these would have to change. None was tried here; each needs its own declared-before-run tolerance and a new chip receipt:
+1. The arithmetic: the BF16 path already accumulates in f32 with an f32 epilogue (docs/omegallm/CONTRACT-BF16.md lines 17-19); the error comes from rounding the operands to bf16. Keeping the logits GEMM (lm_head, D=384 x V=4096) on the f32 kernels, or rounding only the weights while activations stay f32, would remove part of it. Which GEMM contributes most was NOT measured (INFERENCE: 248 of 250 steps are under 0.25 nats, so the excess is in a few steps, not a systematic drift).
+2. The comparison: judge BF16 by a decode-level gate (greedy text identical to the CPU text, no diverged step when the margin exceeds 2 BFTOL) instead of a logit-level max. That is a different gate and needs a decision before any run, not after this one.
+3. The tolerance: a larger BFTOL. Not proposed: raising a tolerance after seeing the result is not allowed.
+Until then the BF16 timing (mode 3, 2.025195e6 ns median forward) is not a product speed.
