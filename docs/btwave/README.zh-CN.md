@@ -31,9 +31,12 @@ AArch64 原生机器码的非二进制算力与验证引擎。仓库内不包含
 2. **跨核双工波导与先予后取互惠算力账本 (`native/btwave/ledger.om`, `wave_ipc.om`)**:
    - 利用 OM-2 `abstract CreditJ` 与 `abstract GrantJ` 在编译期隔离贡献积分与授权提取额度；任何类型混用均被
      `omc` 以编译错误码 `7` 拒绝（`4/4` 类型交换变异体被拒绝 [`MEASURED`]）。
-   - 使用链式 256 位 FIPS 180-4 SHA-256 工作量收据验证 32 路三进制矩阵波计算结果，严格维护归纳安全不变量
-     `extracted <= contributed`：零贡献寄生提取（`-9`）、透支提取（`-10`）与伪造收据（`-7`）均被无泄漏拦截，
-     且所有拒绝路径保持账本状态完全不变。
+   - 使用链式 256 位 FIPS 180-4 SHA-256 工作量收据更新 `Lchain` 摘要（IPC 主节点通过 `host_give_round` /
+     `rx_rcpt_ok` 调用 `rcpt_eq` 对接收帧与重算收据执行 32 字节恒定时间比对，`ldg_give` 内通过 `mode == 3`
+     翻转副本单字节触发 `-7`，`host_take_round` 在帧链前 8 字节与 `ldg_chid` 不一致时通过 `mode == 5` 触发 `-11`），
+     严格维护归纳安全不变量 `extracted <= contributed`：零贡献寄生提取（`-9`）与透支提取（`-10`）均被无泄漏拦截；
+     所有拒绝路径保持 `epoch`、`contributed`、`extracted` 与 `Lchain` 完全不变，同时 `ldg_step` 在入口处将
+     `Lresp` 清零（Lean 4 定理在 `(epoch, contributed, extracted)` 数值与准入位模型上证明该不变量，不包含 `Lresp`）。
    - 通过原生 `.om` `fork`、`pipefds`（定长 `80 B` 无头原始帧，零 JSON/Protobuf 开销）及 `cpuset`/`cpunow`
      将父节点绑定至 NVIDIA GB10 的 Arm Cortex-X925 核心 `16`、子节点绑定至核心 `17`（严格避开核心 `3, 7, 15`），
      实测完成 `8` 轮跨核双工交互与收据结算耗时 `157,121 ns`（[`MEASURED`]，`evidence/BTWAVE-P0/ipc.stdout`）。

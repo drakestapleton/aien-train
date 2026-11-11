@@ -27,7 +27,7 @@ nice 10; Lean 4 checked on Arm Cortex-A725 cores 0-1 @ 2808 MHz, nice 10):
 | Seeded compiler source | `omega-mv` `713c9c079c2d97b58a2832495ddc7a374d462758` `seed/omc/omc.om` sha256 `c86159627820cf5741be0a2a4c05df0efb78f5c91a652b986fec5d745baa62ed` |
 | Pinned `omc` binary | 3-stage `seed/out/omc` sha256 `f4fa7951816bbd09c5eaaae6692852a70c3c305164b365027c5b683dec7d63e9` (`674,212 B` `MEASURED`) |
 | Concatenated product `.om` | `cat trit.om ledger.om wave_ipc.om main.om` sha256 `a7280fa8aa25e718a8634701d63def98a7b1c265bcb05d5fbdd1505e97f1a7fb` |
-| Product ELF binary | sha256 `dea88d45d9de7a95fc5672bb675babcb01996644f90150fa6cdaa537b56b3ee4` (`78,788 B` `MEASURED`, 3x identical) |
+| Product ELF binary | sha256 `dea88d45d9de7a95fc5672bb675babcb01996644f90150fa6cdaa537b56b3ee4` (`78,988 B` `MEASURED`, 3x identical) |
 | Gate ELF binary | `cat trit.om gate.om` -> sha256 `21bb7078de47138f9dd47150742beb33dd3bfb3f3f1ce9630b4d343151f053a4` (`91,312 B` `MEASURED`, not committed) |
 | Wolfram oracle | `oracle-query.wl`, `oracle-wolfram-raw.json`, `expected-trace.out` (sha256 `b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575`) |
 | Lean 4 toolchain | `lean-verify` `8b969194`, `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0` (`lean/BtWaveProofs.lean`, `lean/lean-check.log`) |
@@ -60,12 +60,12 @@ Native `btwave trace` stdout matches `expected-trace.out` byte for byte (`1,227 
 | --- | --- | --- | --- |
 | `m01-guard-opcode` | Drop opcode `op in {1, 2}` guard (`-1`) | `SELFTEST_CAUGHT` (`21`) | `ORACLE_KILLED` |
 | `m02-guard-epoch` | Drop sequential `epoch + 1` guard (`-2`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
-| `m03-guard-give-work` | Drop `GIVE` work range guard (`-3`) | `SELFTEST_CAUGHT` (`21`) | `ORACLE_KILLED` |
+| `m03-guard-give-work` | Drop `GIVE` work range guard (`-3`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
 | `m04-guard-h16-tie` | Bypass `H16` tie refusal (`-4`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
 | `m05-guard-active-power` | Drop `32`-carrier active power guard (`-5`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
 | `m06-guard-scale-zero` | Drop `scale_bad` range guard (`-6`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
 | `m07-guard-sha256-rcpt` | Drop constant-time SHA-256 receipt check (`-7`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
-| `m08-guard-take-bounds` | Drop `TAKE` grant range guard (`-8`) | `SELFTEST_CAUGHT` (`21`) | `ORACLE_KILLED` |
+| `m08-guard-take-bounds` | Drop `TAKE` grant range guard (`-8`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
 | `m09-guard-give-first` | Drop `contributed > 0` parasite guard (`-9`) | `SELFTEST_CAUGHT` (`21`) | `ORACLE_KILLED` |
 | `m10-guard-reciprocity` | Drop `extracted + take <= contributed` (`-10`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |
 | `m11-guard-chain-anchor` | Neutralize stale chain-anchor detection (`-11`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` |

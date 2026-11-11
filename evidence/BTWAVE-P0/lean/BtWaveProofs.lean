@@ -14,9 +14,9 @@ Machine-checked theorems matching native/btwave/{trit.om,ledger.om}:
      decoding for all <= 3 carrier corruptions.
   3. Inductive Give-Before-Take reciprocal ledger safety invariant
      (extracted <= contributed across every arbitrary event trace, zero
-     parasitic extraction prior to verified contribution, refusal state
-     preservation) plus signed 64-bit wave_eval overflow safety under
-     |scale| <= VMAX = 65536.
+     parasitic extraction prior to verified contribution, refusal preservation
+     of (epoch, contributed, extracted) in the numeric admission-bit model)
+     plus signed 64-bit wave_eval overflow safety under |scale| <= VMAX = 65536.
   4. Load-bearing negative controls:
      (a) Any 4 central hyperplanes in R^3 realize at most 14 < 16 strict
          sign orthants (binary NL1 obstruction resolved by M=3 trits);
@@ -298,7 +298,7 @@ inductive LedgerEvent where
 
 def initLedger : LedgerState := ⟨0, 0, 0⟩
 
-/-- Exact state-transition semantics of ldg_step / ldg_give / ldg_take in ledger.om. -/
+/-- Numeric model of epoch, contributed, and extracted. The admission bit abstracts codec, scale, and receipt checks. It does not model Lresp. -/
 def ledgerStep (st : LedgerState) (ev : LedgerEvent) : LedgerState :=
   match ev with
   | .give reqEp work adm =>

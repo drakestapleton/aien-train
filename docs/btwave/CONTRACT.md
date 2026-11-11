@@ -16,7 +16,7 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
 | Seeded compiler source | `omega-mv` `713c9c079c2d97b58a2832495ddc7a374d462758` `seed/omc/omc.om` sha256 `c86159627820cf5741be0a2a4c05df0efb78f5c91a652b986fec5d745baa62ed` |
 | Pinned `omc` binary | 3-stage fixpoint `seed/out/omc` sha256 `f4fa7951816bbd09c5eaaae6692852a70c3c305164b365027c5b683dec7d63e9` |
 | Product source stream | `cat trit.om ledger.om wave_ipc.om main.om` sha256 `a7280fa8aa25e718a8634701d63def98a7b1c265bcb05d5fbdd1505e97f1a7fb` |
-| Product ELF binary | sha256 `dea88d45d9de7a95fc5672bb675babcb01996644f90150fa6cdaa537b56b3ee4` (`78,788 B` `MEASURED`, 3x deterministic) |
+| Product ELF binary | sha256 `dea88d45d9de7a95fc5672bb675babcb01996644f90150fa6cdaa537b56b3ee4` (`78,988 B` `MEASURED`, 3x deterministic) |
 | Wolfram trace digest | `b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575` (`evidence/BTWAVE-P0/expected-trace.out`) |
 
 ## Non-Binary Balanced-Ternary Algebra (`native/btwave/trit.om`)
@@ -62,13 +62,19 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
   with exit status `7` (`4/4` type-swap mutants refused `MEASURED`).
 - **Mirrored waveguide frame tag**: `abstract WaveDup ulong` with `holds WaveDup dup32` traps `10`
   (exit `110` `MEASURED`) if upper and lower 32-bit halves diverge.
-- **Chained FIPS 180-4 SHA-256 work receipts**: every admitted Give and Take updates the 32-byte
-  `Lchain` digest over `chain32 || epoch_le8 || units_le8 || response_tc_le8` (`56 B` message) and
-  verifies receipts in constant time via `rcpt_eq` under ARM64 `dit 1` + `scrub 64`.
+- **Chained FIPS 180-4 SHA-256 work receipts**: every admitted Give and Take stores a new 32-byte
+  `Lchain` digest over `chain32 || epoch_le8 || units_le8 || response_tc_le8` (`56 B` message).
+  `rcpt_eq` compares 32 bytes under ARM64 `dit 1` + `scrub 64`. Inside `ldg_give` that compare is
+  against a copy of the digest just computed, flipped only when mode is 3. The IPC host is the
+  path that compares a received frame to a recomputed receipt (`host_give_round` / `rx_rcpt_ok`).
 - **Reciprocity invariant**: `extracted <= contributed` holds initially (`0 <= 0`) and across every
   admitted or refused event; zero-contribution peers cannot extract (`-9`), overdrafts are refused
-  (`-10`), and every refusal leaves `epoch`, `contributed`, `extracted`, `Lchain`, and `Lresp`
-  unchanged (`MODELED` in Lean 4, `MEASURED` across 16 trace cases + 22 mutants).
+  (`-10`). A refusal leaves `epoch`, `contributed`, `extracted`, and `Lchain` unchanged. `Lresp`
+  is cleared to `0` at the start of `ldg_step`, including on refusal (`MEASURED` in
+  `expected-trace.out`: case 1 stores response `-120`, case 2 refusal stores `0`, while `epoch`,
+  `contributed`, `extracted`, and `Lchain` stay put). Lean 4 proves `extracted <= contributed` for
+  a numeric `(epoch, contributed, extracted)` state and admission flag; that model does not include
+  `Lresp` or the codec (`MEASURED` across 16 trace cases + 22 mutants).
 
 | Status | Meaning | Guard location |
 | --- | --- | --- |
@@ -79,12 +85,12 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
 | `-4` | `H16` wave decode refusal (`>= 4` carrier corruptions / midpoint tie) | `ldg_give` |
 | `-5` | Incomplete active carrier power (`t32pow(job_wave) != 32`) | `ldg_give` |
 | `-6` | Scale out of admitted range (`sc == 0` or `|sc| > 65536`) | `scale_bad` |
-| `-7` | Forged or mismatched 256-bit SHA-256 work receipt | `ldg_give` (`rcpt_eq`) |
+| `-7` | Caller set mode 3, so the computed receipt copy differs by one byte. `ldg_give` does not read an external receipt. The IPC host compares the child frame to a receipt it recomputes (`host_give_round`). | `ldg_give` when `mode == 3`; IPC check is `rx_rcpt_ok` |
 | `-8` | Invalid `TAKE` grant bounds (`take == 0`, `take > 1000`, or `work != 0`) | `ldg_take` |
 | `-9` | Parasitic `TAKE` before any verified `GIVE` (`contributed == 0`) | `ldg_take` (`cred_pos`) |
 | `-10` | Reciprocity overdraft (`extracted + take > contributed`) | `ldg_take` (`recip_ok`) |
-| `-11` | Stale or forged SHA-256 ledger chain anchor | `ldg_take` |
-| `-12` | Corrupted `WaveDup` frame tag | `ldg_take` (`wdup_chk`) |
+| `-11` | Caller set mode 5. `host_take_round` sets that mode when the first 8 bytes of the frame chain differ from `ldg_chid`. This is not a 32-byte compare inside `ldg_take`. | `ldg_take` when `mode == 5` |
+| `-12` | Not reachable from `ldg_step`. The function rebuilds a mirrored tag from the epoch and checks that tag against itself. A non-mirrored `WaveDup` traps 10 (exit 110) in the constructor (`trap-dup`), which is not status `-12`. | no return path |
 
 ## Duplex Cross-Core Waveguide (`native/btwave/wave_ipc.om`)
 
