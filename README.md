@@ -88,3 +88,10 @@ Layout:
 Development follows Human-Directed Agentic Engineering (HDAE): humans define goals, architecture, constraints, acceptance criteria, and stopping points; agents implement, execute checks, diagnose failures, and revise within those boundaries. Human review retains responsibility for claims, acceptance, and release decisions.
 
 For the documented method and a systems-software case study, see Gregory M. Kurtzer, [*Ginux: Building an Independent Kernel That Runs Linux Userspace through Human-Directed Agentic Engineering* (2026)](https://doi.org/10.5281/zenodo.23682548). This is a development-method citation, not evidence that a training run or earlier experiment has passed.
+
+## Verified examples (DRA-122)
+
+[tools/verified_examples](tools/verified_examples/README.md) re-runs the scoreboard referee before
+admitting programs, emits deterministic JSONL provenance and exports continuation text accepted by
+the existing trainer prep command. Instruction-format training remains DRA-123. No training or GPU
+execution is part of this tool.
