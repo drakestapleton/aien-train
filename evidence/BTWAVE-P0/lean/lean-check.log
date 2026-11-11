@@ -1,0 +1,19 @@
+file_sha256 8c5247cb0ac93ecfef5b999e3a620616944b3200930b45c6bfe3799edaef7f6b
+aien-train base d6c5769a696481cf71fcc460107e41936a3ab7ec
+lean-verify project 8b969194 toolchain leanprover/lean4:v4.35.0 Mathlib v4.35.0; command: cd ~/workspace/lean-verify && PATH=$HOME/.elan/bin:$PATH taskset -c 0,1 nice -n 10 lake env lean <repo>/evidence/BTWAVE-P0/lean/BtWaveProofs.lean
+'BtWaveP0.bt6_valid_and_left_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.bt6_right_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.bt6_neg_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.bt6_dark_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.hc3_reconstructs_16_of_16' depends on axioms: [propext]
+'BtWaveP0.swar_lane_mul_iso' depends on axioms: [propext]
+'BtWaveP0.swar_popcount_dot_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.h16_min_dist_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.h16_unique_decode_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.ledger_give_before_take_invariant' depends on axioms: [propext, Quot.sound]
+'BtWaveP0.wave_eval_fits_signed64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.nl1_four_central_hyperplanes_r3_at_most_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.h16_four_flip_tie_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BtWaveP0.dropping_reciprocity_guard_violates_invariant' does not depend on any axioms
+'BtWaveP0.ovf_probe_without_scale_guard_overflows64' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc 0
