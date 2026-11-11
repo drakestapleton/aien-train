@@ -112,18 +112,20 @@ Checked with `lake env lean` (`leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`, `rc
 ## Reproduce
 
 ```sh
-cat native/btwave/trit.om native/btwave/gate.om | "$OMC" > /tmp/btwave-gate
-chmod +x /tmp/btwave-gate
-rm -rf /tmp/btwave-ev && cp -r evidence/BTWAVE-P0 /tmp/btwave-ev
-/tmp/btwave-gate "$OMC" /tmp/btwave-ev
-rm -rf /tmp/btwave-gate /tmp/btwave-ev
+T=$(mktemp -d)
+cat native/btwave/trit.om native/btwave/gate.om | "$OMC" > "$T/gate"
+chmod +x "$T/gate"
+cp -r evidence/BTWAVE-P0 "$T/ev"
+"$T/gate" "$OMC" "$T/ev"; rc=$?
+rm -rf "$T"
+(exit "$rc")
 ```
 
 Run these commands from the repository root. The gate opens `native/btwave/*.om` relative to the
 working directory; from any other directory it prints `BTWAVE FAIL gate check failed at step 5`.
 The gate rewrites `receipt.tsv` and `ipc.stdout` in the directory it is given (`ipc.stdout`
 `elapsed_ns` varies per run); pass a copy of `evidence/BTWAVE-P0` to keep the committed receipts
-unchanged.
+unchanged. The block works in a private `mktemp -d` directory and ends with the gate's exit status.
 
 No compiled ELF binaries are stored in `evidence/BTWAVE-P0/`.
 

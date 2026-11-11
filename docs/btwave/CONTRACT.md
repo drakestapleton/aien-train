@@ -116,14 +116,18 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
 
 Build and run from the repository root on Linux AArch64 (passing a scratch copy of
 `evidence/BTWAVE-P0` so committed `receipt.tsv` and `ipc.stdout` stay untouched; `gate.om` opens
-`native/btwave/*.om` relative to the working directory and fails at step `5` otherwise):
+`native/btwave/*.om` relative to the working directory and fails at step `5` otherwise). The
+block uses a private `mktemp -d` directory and ends with the gate's own exit status (table below),
+so a scripted run fails when the gate fails:
 
 ```sh
-cat native/btwave/trit.om native/btwave/gate.om | "$OMC" > /tmp/btwave-gate
-chmod +x /tmp/btwave-gate
-rm -rf /tmp/btwave-ev && cp -r evidence/BTWAVE-P0 /tmp/btwave-ev
-/tmp/btwave-gate "$OMC" /tmp/btwave-ev
-rm -rf /tmp/btwave-gate /tmp/btwave-ev
+T=$(mktemp -d)
+cat native/btwave/trit.om native/btwave/gate.om | "$OMC" > "$T/gate"
+chmod +x "$T/gate"
+cp -r evidence/BTWAVE-P0 "$T/ev"
+"$T/gate" "$OMC" "$T/ev"; rc=$?
+rm -rf "$T"
+(exit "$rc")
 ```
 
 | Gate exit | Meaning |
