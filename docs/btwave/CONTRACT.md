@@ -1,7 +1,5 @@
 # btwave: Balanced-Ternary Harmonic Waveguide and Give-Before-Take Compute Engine (Contract P0)
 
-**English Specification** | [简体中文 / Bilingual Summary (README.zh-CN.md)](README.zh-CN.md)
-
 `native/btwave/` is a 100% pure seeded OM-2 (`om2`) compute, transport, admission, and verification
 stack compiled directly to static Linux AArch64 machine code by the 3-stage seeded Omega compiler
 (`omc`). It contains zero C, C++, Rust, Python, or shell implementation or harness code.
