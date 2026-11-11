@@ -1,1 +1,1 @@
-IPC PASS coreA=16 coreB=17 rounds=8 contrib=240 extract=180 odraft_refused=-10 elapsed_ns=157121
+IPC PASS coreA=16 coreB=17 rounds=8 contrib=240 extract=180 odraft_refused=-10 elapsed_ns=168610

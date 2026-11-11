@@ -31,8 +31,9 @@ AArch64 原生机器码的非二进制算力与验证引擎。仓库内不包含
 2. **跨核双工波导与先予后取互惠算力账本 (`native/btwave/ledger.om`, `wave_ipc.om`)**:
    - 利用 OM-2 `abstract CreditJ` 与 `abstract GrantJ` 在编译期隔离贡献积分与授权提取额度；任何类型混用均被
      `omc` 以编译错误码 `7` 拒绝（`4/4` 类型交换变异体被拒绝 [`MEASURED`]）。
-   - 使用链式 256 位 FIPS 180-4 SHA-256 工作量收据更新 `Lchain` 摘要（IPC 主节点通过 `host_give_round` /
-     `rx_rcpt_ok` 调用 `rcpt_eq` 对接收帧与重算收据执行 32 字节恒定时间比对，不匹配时返回 `-44` 而非 `-7`；
+   - 使用链式 256 位 FIPS 180-4 SHA-256 工作量收据更新 `Lchain` 摘要（IPC 主节点通过 `host_give_round`
+     先校验子节点返回的作业波形等于所发符号的 `job_wave(sym)`，不一致时返回 `-46`；再经 `rx_rcpt_ok` 调用
+     `rcpt_eq` 对接收帧与重算收据执行 32 字节恒定时间比对，不匹配时返回 `-44` 而非 `-7`；
      `ldg_give` 内通过 `mode == 3` 翻转副本单字节触发 `-7`，`host_take_round` 在帧链前 8 字节与 `ldg_chid`
      不一致时通过 `mode == 5` 触发 `-11`），
      严格维护归纳安全不变量 `extracted <= contributed`：零贡献寄生提取（`-9`）与透支提取（`-10`）均被无泄漏拦截；
@@ -40,13 +41,14 @@ AArch64 原生机器码的非二进制算力与验证引擎。仓库内不包含
      `Lresp` 清零（Lean 4 定理在 `(epoch, contributed, extracted)` 数值与准入位模型上证明该不变量，不包含 `Lresp`）。
    - 通过原生 `.om` `fork`、`pipefds`（定长 `80 B` 无头原始帧，零 JSON/Protobuf 开销）及 `cpuset`/`cpunow`
      将父节点绑定至 NVIDIA GB10 的 Arm Cortex-X925 核心 `16`、子节点绑定至核心 `17`（严格避开核心 `3, 7, 15`），
-     实测完成 `8` 轮跨核双工交互与收据结算耗时 `157,121 ns`（[`MEASURED`]，`evidence/BTWAVE-P0/ipc.stdout`）。
+     实测完成 `8` 轮跨核双工交互与收据结算耗时 `168,610 ns`（[`MEASURED`]，每次运行不同，`evidence/BTWAVE-P0/ipc.stdout`）；
+     主节点任一拒绝路径均在 `waitpid` 之前关闭管道端，子节点读到文件结束后退出，`btwave ipc` 以 `65`/`66`/`67` 退出而不会阻塞。
 
 3. **纯 OM-2 门禁与变异测试套件 (`native/btwave/gate.om`) 及三重形式化证据 (`evidence/BTWAVE-P0/`)**:
    - `gate.om` 纯原生调用 `fork`/`dupfd`/`execprog`/`waitpid` 验证编译器固定哈希、3 次确定性二进制构建哈希、
      与 Wolfram `WolframLanguageEvaluator` 完全一致的确定性轨迹 SHA-256
-     (`b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575`)、`22/22` 运行时/契约/溢出变异体击杀
-     及 `4/4` 编译期类型交换拒绝，生成确定性证据表 `evidence/BTWAVE-P0/receipt.tsv`。
+     (`b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575`)、`23/23` 运行时/契约/溢出/IPC 变异体击杀
+     及 `4/4` 编译期类型交换拒绝，生成确定性证据表 `evidence/BTWAVE-P0/receipt.tsv`（`66` 行）。
    - `evidence/BTWAVE-P0/lean/BtWaveProofs.lean` 在 Lean 4 (`v4.35.0` / Mathlib `v4.35.0`) 下完成全部核心定理与
      负向对照的形式化机器证明（零 `sorryAx`、零 `native_decide`、零自定义公理）。
 
@@ -69,8 +71,11 @@ on Arm Cortex-X925 silicon (NVIDIA GB10 SoC).
 - **Reciprocal Ledger and Cross-Core IPC (`native/btwave/ledger.om`, `wave_ipc.om`)**: compile-time
   `CreditJ` vs `GrantJ` capability separation (`omc` error `7`), chained pure-OM-2 SHA-256 receipts,
   inductive `extracted <= contributed` enforcement, and headerless `80-byte` duplex `pipefds`
-  frames pinned across Cortex-X925 cores `16` and `17` (`157,121 ns` `MEASURED` across `8` rounds).
+  frames pinned across Cortex-X925 cores `16` and `17` (`168,610 ns` `MEASURED` across `8` rounds,
+  varies per run); the host checks each returned job wave against `job_wave(sym)` (`-46`) before
+  crediting it and closes host pipe ends before `waitpid` on any refusal.
 - **Contract and Evidence**: full specification in `docs/btwave/CONTRACT.md`; Wolfram oracle,
-  Lean 4 proofs, and deterministic `65-line` mutant receipt in `evidence/BTWAVE-P0/`.
+  Lean 4 proofs, and deterministic `66-line` mutant receipt (`23/23` mutants + `4/4` type swaps) in
+  `evidence/BTWAVE-P0/`.
 - **Not Run or Not Claimed**: GB10 GPU kernels, multi-host sockets/RDMA, LLM weight training, and
   production AEGIS authority remain `NOT_RUN`.

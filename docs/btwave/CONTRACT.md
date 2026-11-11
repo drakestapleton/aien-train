@@ -15,8 +15,8 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
 | Root bootstrap seed | `omega-mv` `seed/rung0/seed0.hex` sha256 `baaf081fe6055a768485c5d25d7435681ce00b04cfa80b26c48169f78944e14d` |
 | Seeded compiler source | `omega-mv` `713c9c079c2d97b58a2832495ddc7a374d462758` `seed/omc/omc.om` sha256 `c86159627820cf5741be0a2a4c05df0efb78f5c91a652b986fec5d745baa62ed` |
 | Pinned `omc` binary | 3-stage fixpoint `seed/out/omc` sha256 `f4fa7951816bbd09c5eaaae6692852a70c3c305164b365027c5b683dec7d63e9` |
-| Product source stream | `cat trit.om ledger.om wave_ipc.om main.om` sha256 `a7280fa8aa25e718a8634701d63def98a7b1c265bcb05d5fbdd1505e97f1a7fb` |
-| Product ELF binary | sha256 `dea88d45d9de7a95fc5672bb675babcb01996644f90150fa6cdaa537b56b3ee4` (`78,988 B` `MEASURED`, 3x deterministic) |
+| Product source stream | `cat trit.om ledger.om wave_ipc.om main.om` sha256 `29de9fda42b04b1bf51b459a0bc4612fdcfa7f93d192d0f6ad3bdd9454191689` |
+| Product ELF binary | sha256 `583209bf9bcf8dda9a3a976e2e45e4d19ac6cdd28a0b2dbe7e1147deb9d975a2` (`79,472 B` `MEASURED`, 3x deterministic) |
 | Wolfram trace digest | `b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575` (`evidence/BTWAVE-P0/expected-trace.out`) |
 
 ## Non-Binary Balanced-Ternary Algebra (`native/btwave/trit.om`)
@@ -67,7 +67,9 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
   `rcpt_eq` compares 32 bytes under ARM64 `dit 1` + `scrub 64`. Inside `ldg_give` that compare is
   against a copy of the digest just computed, flipped only when mode is 3. The IPC host is the
   path that compares a received frame to a recomputed receipt (`host_give_round` / `rx_rcpt_ok`,
-  returning `-44` on mismatch).
+  returning `-44` on mismatch). Before that compare, `host_give_round` requires the returned job
+  wave to equal `job_wave(sym)` for the symbol it sent, returning `-46` otherwise, so Node B cannot
+  earn credit for a wrong decode that carries a self-consistent receipt.
 - **Reciprocity invariant**: `extracted <= contributed` holds initially (`0 <= 0`) and across every
   admitted or refused event; zero-contribution peers cannot extract (`-9`), overdrafts are refused
   (`-10`). A refusal leaves `epoch`, `contributed`, `extracted`, and `Lchain` unchanged. `Lresp`
@@ -75,7 +77,7 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
   `expected-trace.out`: case 1 stores response `-120`, case 2 refusal stores `0`, while `epoch`,
   `contributed`, `extracted`, and `Lchain` stay put). Lean 4 proves `extracted <= contributed` for
   a numeric `(epoch, contributed, extracted)` state and admission flag; that model does not include
-  `Lresp` or the codec (`MEASURED` across 16 trace cases + 22 mutants).
+  `Lresp` or the codec (`MEASURED` across 16 trace cases + 23 mutants).
 
 | Status | Meaning | Guard location |
 | --- | --- | --- |
@@ -101,9 +103,14 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
   NVIDIA GB10 (`3900 MHz` max clock, cores `3, 7, 15` strictly excluded via `pin_core` `requires`
   contract) and verifies placement via `cpunow`.
 - Executes `8` full-duplex waveguide rounds (`4` noisy `H16` Give jobs with 2 injected carrier flips
-  corrected on core `17` earning `240` credit units, `1` overdraft Take of `300` units refused with
-  `-10`, and `3` admitted Take rounds extracting `180 <= 240` units), completing in `157,121 ns`
-  (`0.157 ms` `MEASURED` via `monons` on Cortex-X925 cores `16` and `17`, `evidence/BTWAVE-P0/ipc.stdout`).
+  decoded on core `17`; the host credits `60` units per round only after checking the returned job
+  wave against `job_wave(sym)` and the receipt, earning `240` credit units; `1` overdraft Take of
+  `300` units refused with `-10`; and `3` admitted Take rounds extracting `180 <= 240` units),
+  completing in `168,610 ns` (`0.169 ms` `MEASURED` via `monons` on Cortex-X925 cores `16` and `17`,
+  `evidence/BTWAVE-P0/ipc.stdout`; `elapsed_ns` varies per run).
+- On any host refusal (`-41` to `-46`, `-51` to `-53`, wrong overdraft or take status), `ipc_run`
+  closes the host pipe ends before `waitpid` (`ipc_shut`), Node B reads end-of-file and exits, and
+  `btwave ipc` exits with the host code (`65`, `66`, or `67`) instead of blocking.
 
 ## Pure OM-2 Gate and Mutant Harness (`native/btwave/gate.om`)
 
@@ -121,7 +128,7 @@ rm -rf /tmp/btwave-gate /tmp/btwave-ev
 
 | Gate exit | Meaning |
 | --- | --- |
-| `0` | `BTWAVE PASS`: compiler pin verified, 3x deterministic build + Wolfram trace match, cross-core IPC pass, negative controls pass, `22/22` mutants killed, `4/4` type swaps refused (`omc` error `7`) |
+| `0` | `BTWAVE PASS`: compiler pin verified, 3x deterministic build + Wolfram trace match, cross-core IPC pass, negative controls pass, `23/23` mutants killed (including `m23-ipc-peer-wrong-job`, which must make `btwave ipc` exit `65` with empty stdout), `4/4` type swaps refused (`omc` error `7`) |
 | `1` | Gate check or mutant kill failed (prints step code to stderr) |
 | `2` | Usage error |
 | `77` | `BTWAVE NOT_RUN`: `<omc_path>` SHA-256 does not match pinned `seed/out/omc` |

@@ -5,18 +5,21 @@
 EXERCISED on Linux AArch64 (NVIDIA GB10 Grace-Blackwell SoC, Arm Cortex-X925 cores 16-18 @ 3900 MHz,
 nice 10; Lean 4 checked on Arm Cortex-A725 cores 0-1 @ 2808 MHz, nice 10):
 
-`BTWAVE PASS mutants_killed=22/22 type_swaps_refused=4/4 trace_sha256=b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575`
+`BTWAVE PASS mutants_killed=23/23 type_swaps_refused=4/4 trace_sha256=b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575`
 
 - **Pure OM-2 implementation and gate**: `native/btwave/{trit.om,ledger.om,wave_ipc.om,main.om,gate.om}`
   contains zero C, C++, Rust, Python, or shell implementation or gate code (`DIRECTIVE-20261107-pure-omega.md`).
 - **Deterministic replay**: two consecutive executions of the compiled pure-OM-2 `gate.om` binary
-  produced byte-identical `evidence/BTWAVE-P0/receipt.tsv` (`65` lines `MEASURED`).
+  produced byte-identical `evidence/BTWAVE-P0/receipt.tsv` (`66` lines `MEASURED`).
 - **Wrong-compiler negative control**: passing `/bin/true` as `<omc_path>` printed
   `BTWAVE NOT_RUN omc sha256 does not match pinned seed/out/omc` and exited `77` (`MEASURED`).
 - **Cross-core Cortex-X925 waveguide IPC**: forked parent on core `16` and child on core `17`
   (`cpuset` + `cpunow`, cores `3, 7, 15` forbidden) executed `8` full-duplex raw `80-byte` pipe
   frames with live `H16` error correction and chained SHA-256 Give-Before-Take ledger settlement in
-  `157,121 ns` (`0.157 ms` `MEASURED`, `evidence/BTWAVE-P0/ipc.stdout`).
+  `168,610 ns` (`0.169 ms` `MEASURED`, varies per run, `evidence/BTWAVE-P0/ipc.stdout`). The host
+  credits a Give round only when the returned job wave equals `job_wave(sym)` (`-46` otherwise) and
+  the receipt matches (`-44`); any host refusal closes the host pipe ends before `waitpid` so
+  `btwave ipc` exits `65`/`66`/`67` cleanly without blocking.
 
 ## Pins
 
@@ -26,9 +29,9 @@ nice 10; Lean 4 checked on Arm Cortex-A725 cores 0-1 @ 2808 MHz, nice 10):
 | Root bootstrap seed | `omega-mv` `seed/rung0/seed0.hex` sha256 `baaf081fe6055a768485c5d25d7435681ce00b04cfa80b26c48169f78944e14d` |
 | Seeded compiler source | `omega-mv` `713c9c079c2d97b58a2832495ddc7a374d462758` `seed/omc/omc.om` sha256 `c86159627820cf5741be0a2a4c05df0efb78f5c91a652b986fec5d745baa62ed` |
 | Pinned `omc` binary | 3-stage `seed/out/omc` sha256 `f4fa7951816bbd09c5eaaae6692852a70c3c305164b365027c5b683dec7d63e9` (`674,212 B` `MEASURED`) |
-| Concatenated product `.om` | `cat trit.om ledger.om wave_ipc.om main.om` sha256 `a7280fa8aa25e718a8634701d63def98a7b1c265bcb05d5fbdd1505e97f1a7fb` |
-| Product ELF binary | sha256 `dea88d45d9de7a95fc5672bb675babcb01996644f90150fa6cdaa537b56b3ee4` (`78,988 B` `MEASURED`, 3x identical) |
-| Gate ELF binary | `cat trit.om gate.om` -> sha256 `21bb7078de47138f9dd47150742beb33dd3bfb3f3f1ce9630b4d343151f053a4` (`91,312 B` `MEASURED`, not committed) |
+| Concatenated product `.om` | `cat trit.om ledger.om wave_ipc.om main.om` sha256 `29de9fda42b04b1bf51b459a0bc4612fdcfa7f93d192d0f6ad3bdd9454191689` |
+| Product ELF binary | sha256 `583209bf9bcf8dda9a3a976e2e45e4d19ac6cdd28a0b2dbe7e1147deb9d975a2` (`79,472 B` `MEASURED`, 3x identical) |
+| Gate ELF binary | `cat trit.om gate.om` -> sha256 `06e7304aa22af1b04b8607ba31c6265e3dec19311fb70d99bbbc16a6fd181a05` (`91,996 B` `MEASURED`, not committed) |
 | Wolfram oracle | `oracle-query.wl`, `oracle-wolfram-raw.json`, `expected-trace.out` (sha256 `b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575`) |
 | Lean 4 toolchain | `lean-verify` `8b969194`, `leanprover/lean4:v4.35.0`, Mathlib `v4.35.0` (`lean/BtWaveProofs.lean`, `lean/lean-check.log`) |
 
@@ -54,7 +57,7 @@ Submitted verbatim to `https://agenttools.wolfram.com/mcp` (`WolframLanguageEval
 Native `btwave trace` stdout matches `expected-trace.out` byte for byte (`982 B`, sha256
 `b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575` `MEASURED`).
 
-## Mutant Matrix (`receipt.tsv`: 22 Runtime/Contract/Trap Mutants + 4 Compile-Fail Swaps)
+## Mutant Matrix (`receipt.tsv`: 22 Runtime/Contract/Trap Mutants + 1 IPC Peer Mutant + 4 Compile-Fail Swaps)
 
 | ID | Target Guard / Invariant | Self-Test Verdict | Trace / Backstop Verdict |
 | --- | --- | --- | --- |
@@ -80,6 +83,7 @@ Native `btwave trace` stdout matches `expected-trace.out` byte for byte (`982 B`
 | `m20-trap-bt6-requires` | Off-by-one `u = 365` into `bt6enc` (`requires`) | `TRAP9` (`109`) | `TRAP9` (`109`) |
 | `m21-vmax-ceiling-blowup` | Widen `VMAX` past `INT64_MAX / 1280` (`ovf-probe`) | `SELFTEST_CAUGHT` (`23`) | `ORACLE_KILLED` + `TRAP1` (`101`) |
 | `m22-coordinated-selftest-blind` | Perturb `build_swar_vec` outside `selftest` | `SELFTEST_MISSED` (`0`) | `ORACLE_KILLED` |
+| `m23-ipc-peer-wrong-job` | Node B returns `job_wave(sym xor 1)` with a self-consistent receipt | not run (`ipc` only) | `IPC_REFUSED_65` (`btwave ipc` exit `65`, empty stdout) |
 | `x1-swap-credit-for-grant` | Pass `CreditJ` as `GrantJ` to `recip_ok` | `COMPILE_REFUSED_7` | `omc` exit `7` |
 | `x2-swap-grant-for-credit` | Pass `GrantJ` as `CreditJ` to `recip_ok` | `COMPILE_REFUSED_7` | `omc` exit `7` |
 | `x3-raw-ulong-as-trit32` | Pass raw `ulong` as `Trit32` to `h16dec` | `COMPILE_REFUSED_7` | `omc` exit `7` |
