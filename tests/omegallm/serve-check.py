@@ -1,23 +1,48 @@
 #!/usr/bin/env python3
 """Referee for `ollm serve` (DRA-119, native/omegallm/serve.om).
 
-Usage: serve-check.py PORT OLLM CK MERGES
+Usage: serve-check.py PORT OLLM CK MERGES [PARITYDIR]
 Talks to an `ollm serve` already listening on 127.0.0.1:PORT and prints one line per check,
 `PASS name detail` or `FAIL name detail`, then `SUMMARY pass=N fail=M`; exit 1 on any FAIL.
 The content oracle is the same binary's `sample` command (the CLI's sampler, cmdsamp) on the
 interim template, decoded with Python's UTF-8 decoder (errors="replace", the maximal-subpart
-U+FFFD practice that serve.om follows).
+U+FFFD practice that serve.om follows); each parity_ check also compares the sha256 of the served
+text (UTF-8) with the sha256 of `sample`'s raw stdout and keeps both in PARITYDIR. The model id
+oracle reads the checkpoint header here (model_id), independently of serve.om.
 """
+import hashlib
 import http.client
 import json
+import os
 import socket
+import struct
 import subprocess
 import sys
 import time
 
 PORT, OLLM, CK, MERGES = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
+# optional 5th argument: a directory for the parity files (served and sampled bytes per case)
+PDIR = sys.argv[5] if len(sys.argv) > 5 else None
 HOST = "127.0.0.1"
 results = []
+
+
+def model_id(path):
+    """The id serve.om must report, read here from the checkpoint header (ckpt.om layout):
+    magic u64 at 0 (OLLMCK01 -> 1, OLLMCK02 -> 2), V T D H F L B u64 at 8..64, step at 72,
+    payload FNV-1a 64 at header length - 8 (112 for CK01, 120 for CK02)."""
+    with open(path, "rb") as f:
+        h = f.read(120)
+    mg = struct.unpack_from("<Q", h, 0)[0]
+    ver = {int.from_bytes(b"OLLMCK01", "little"): 1, int.from_bytes(b"OLLMCK02", "little"): 2}[mg]
+    v, t, d, hh, _f, l, _b = struct.unpack_from("<7Q", h, 8)
+    step = struct.unpack_from("<Q", h, 72)[0]
+    fnv = struct.unpack_from("<Q", h, (120 if ver == 2 else 112) - 8)[0]
+    return f"ollm-ck0{ver}-v{v}-t{t}-d{d}-h{hh}-l{l}-step{step}-fnv{fnv:016x}"
+
+
+MID = model_id(CK)
+print("MODEL_ID", MID, flush=True)
 
 
 def check(name, ok, detail=""):
@@ -43,10 +68,23 @@ def template(msgs):
     return "".join(f"{m['role']}: {m.get('content') or ''}\n" for m in msgs) + "assistant: "
 
 
-def oracle(msgs, seed, n, tm):
+def oracle_raw(msgs, seed, n, tm):
     p = subprocess.run([OLLM, "sample", CK, str(seed), str(n), str(tm), template(msgs), MERGES],
                        capture_output=True, check=True)
-    return p.stdout.decode("utf-8", errors="replace")
+    return p.stdout
+
+
+def parity(name, served, sampled):
+    """served text (UTF-8) against `ollm sample`'s raw stdout bytes: equal sha256, files kept"""
+    a = served.encode("utf-8") if served is not None else b""
+    ha, hb = hashlib.sha256(a).hexdigest(), hashlib.sha256(sampled).hexdigest()
+    if PDIR:
+        os.makedirs(PDIR, exist_ok=True)
+        with open(os.path.join(PDIR, f"{name}.serve"), "wb") as f:
+            f.write(a)
+        with open(os.path.join(PDIR, f"{name}.sample"), "wb") as f:
+            f.write(sampled)
+    check(f"parity_{name}", served is not None and ha == hb, f"serve_sha256={ha} sample_sha256={hb} bytes={len(a)}/{len(sampled)}")
 
 
 def err_code(out):
@@ -77,7 +115,7 @@ check("health", st == 200 and h.get("status") == "ok" and h.get("in_flight") == 
 
 st, ct, out, _ = call("GET", "/v1/models")
 ids = [m["id"] for m in json.loads(out).get("data", [])] if st == 200 else []
-check("models", st == 200 and ids == ["ollm"] and ct.startswith("application/json"), f"{st} {ids}")
+check("models", st == 200 and ids == [MID] and ct.startswith("application/json"), f"{st} {ids} want {MID}")
 
 msgs = [{"role": "user", "content": "What is Omega?"}]
 for tm, seed, n in ((0, 7, 12), (800, 7, 12)):
@@ -87,11 +125,16 @@ for tm, seed, n in ((0, 7, 12), (800, 7, 12)):
     ch = (j.get("choices") or [{}])[0]
     u = j.get("usage", {})
     content = ch.get("message", {}).get("content")
-    want = oracle(msgs, seed, n, tm)
-    ok = (st == 200 and j.get("object") == "chat.completion" and ch.get("finish_reason") in ("stop", "length")
-          and ch["message"]["role"] == "assistant" and u.get("total_tokens") == u.get("prompt_tokens", 0) + u.get("completion_tokens", 0)
-          and 1 <= u.get("completion_tokens", 0) <= n and content == want)
-    check(f"chat_json_t{tm}", ok, f"{st} usage={u} finish={ch.get('finish_reason')} s={dt:.2f} content={content!r} oracle={want!r}")
+    raw = oracle_raw(msgs, seed, n, tm)
+    want = raw.decode("utf-8", errors="replace")
+    ct_n = u.get("completion_tokens", 0)
+    ok = (st == 200 and j.get("object") == "chat.completion" and j.get("model") == MID
+          and ch.get("finish_reason") in ("stop", "length")
+          and ch["message"]["role"] == "assistant" and u.get("total_tokens") == u.get("prompt_tokens", 0) + ct_n
+          and 1 <= ct_n <= n and (ch.get("finish_reason") != "length" or ct_n == n) and content == want)
+    tps = ct_n / dt if dt > 0 else 0
+    check(f"chat_json_t{tm}", ok, f"{st} model={j.get('model')} usage={u} finish={ch.get('finish_reason')} s={dt:.2f} tok/s={tps:.3f} content={content!r} oracle={want!r}")
+    parity(f"json_t{tm}_seed{seed}_n{n}", content, raw)
 
     req.update(stream=True, stream_options={"include_usage": True})
     st, ct, out, dt = call("POST", "/v1/chat/completions", req)
@@ -101,9 +144,11 @@ for tm, seed, n in ((0, 7, 12), (800, 7, 12)):
     fins = [e["choices"][0].get("finish_reason") for e in ev if e.get("choices")]
     usage = [e["usage"] for e in ev if e.get("usage")]
     ok = (st == 200 and ct.startswith("text/event-stream") and done and deltas and deltas[0].get("role") == "assistant"
-          and all(e.get("object") == "chat.completion.chunk" for e in ev) and fins[-1] == ch.get("finish_reason")
+          and all(e.get("object") == "chat.completion.chunk" and e.get("model") == MID for e in ev)
+          and fins[-1] == ch.get("finish_reason")
           and all(f is None for f in fins[:-1]) and text == content and usage == [u] and ev[-1].get("choices") == [])
-    check(f"chat_sse_t{tm}", ok, f"{st} events={len(ev)} done={done} usage={usage} text={text!r}")
+    check(f"chat_sse_t{tm}", ok, f"{st} events={len(ev)} done={done} usage={usage} s={dt:.2f} text={text!r}")
+    parity(f"sse_t{tm}_seed{seed}_n{n}", text if st == 200 else None, raw)
 
 # allen-chat's body shapes (/opt/allen-chat/allen_chat.py): system + user, tools, tool_choice none
 ac = {"model": "omega", "messages": [{"role": "system", "content": "Be brief."}, {"role": "user", "content": "hi"}],

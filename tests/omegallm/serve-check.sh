@@ -3,7 +3,8 @@
 # Env: OLLM (an aarch64 build with serve), CK (checkpoint), MERGES (V > 256 merges), PORT (default
 # 18291), CORES (taskset list, default 8-9), OUT (receipt directory). The server runs under
 # taskset/nice/bwrap; this script stops only the PID it started. Exit 0 only when every check
-# passes and the server listened on 127.0.0.1 alone.
+# passes, the server's `MODEL` line equals the referee's MODEL_ID and the server listened on
+# 127.0.0.1 alone. OUT/parity holds the served and sampled bytes, OUT/parity.sha256 their sums.
 set -u
 : "${OLLM:?}" "${CK:?}" "${MERGES:?}" "${OUT:?}"
 PORT=${PORT:-18291}
@@ -39,9 +40,15 @@ spid=$(grep -o 'pid=[0-9]*' "$OUT/listen.txt" | head -1 | cut -d= -f2)
 bind_ok=1
 awk '{print $4}' "$OUT/listen.txt" | grep -qv "^127\.0\.0\.1:$PORT$" && bind_ok=0
 [ -s "$OUT/listen.txt" ] || bind_ok=0
-taskset -c "$CORES" nice -n 10 $bw python3 "$here/serve-check.py" "$PORT" "$OLLM" "$CK" "$MERGES" | tee "$OUT/referee.txt"
+taskset -c "$CORES" nice -n 10 $bw python3 "$here/serve-check.py" "$PORT" "$OLLM" "$CK" "$MERGES" "$OUT/parity" | tee "$OUT/referee.txt"
 rc=$?
 grep -q "^SUMMARY pass=[0-9]* fail=0$" "$OUT/referee.txt" || rc=1
+(cd "$OUT/parity" 2>/dev/null && sha256sum *) >"$OUT/parity.sha256"
+mid_ok=0
+want=$(sed -n 's/^MODEL_ID //p' "$OUT/referee.txt")
+[ -n "$want" ] && [ "$(sed -n 's/^MODEL //p' "$OUT/server.log")" = "$want" ] && mid_ok=1
+echo "model_line $mid_ok $(grep '^MODEL ' "$OUT/server.log")" | tee -a "$OUT/referee.txt"
+[ $mid_ok -eq 1 ] || rc=1
 kill $pid
 [ -n "$spid" ] && kill $spid
 wait $pid 2>/dev/null
