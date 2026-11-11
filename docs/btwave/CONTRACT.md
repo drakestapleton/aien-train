@@ -66,7 +66,8 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
   `Lchain` digest over `chain32 || epoch_le8 || units_le8 || response_tc_le8` (`56 B` message).
   `rcpt_eq` compares 32 bytes under ARM64 `dit 1` + `scrub 64`. Inside `ldg_give` that compare is
   against a copy of the digest just computed, flipped only when mode is 3. The IPC host is the
-  path that compares a received frame to a recomputed receipt (`host_give_round` / `rx_rcpt_ok`).
+  path that compares a received frame to a recomputed receipt (`host_give_round` / `rx_rcpt_ok`,
+  returning `-44` on mismatch).
 - **Reciprocity invariant**: `extracted <= contributed` holds initially (`0 <= 0`) and across every
   admitted or refused event; zero-contribution peers cannot extract (`-9`), overdrafts are refused
   (`-10`). A refusal leaves `epoch`, `contributed`, `extracted`, and `Lchain` unchanged. `Lresp`
@@ -85,7 +86,7 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
 | `-4` | `H16` wave decode refusal (`>= 4` carrier corruptions / midpoint tie) | `ldg_give` |
 | `-5` | Incomplete active carrier power (`t32pow(job_wave) != 32`) | `ldg_give` |
 | `-6` | Scale out of admitted range (`sc == 0` or `|sc| > 65536`) | `scale_bad` |
-| `-7` | Caller set mode 3, so the computed receipt copy differs by one byte. `ldg_give` does not read an external receipt. The IPC host compares the child frame to a receipt it recomputes (`host_give_round`). | `ldg_give` when `mode == 3`; IPC check is `rx_rcpt_ok` |
+| `-7` | Caller set mode 3, so the computed receipt copy differs by one byte. `ldg_give` does not read an external receipt. The IPC host compares the child frame to a receipt it recomputes (`host_give_round`); a mismatch there returns `-44`, not `-7`. | `ldg_give` when `mode == 3`; IPC check is `rx_rcpt_ok` (returns `-44`) |
 | `-8` | Invalid `TAKE` grant bounds (`take == 0`, `take > 1000`, or `work != 0`) | `ldg_take` |
 | `-9` | Parasitic `TAKE` before any verified `GIVE` (`contributed == 0`) | `ldg_take` (`cred_pos`) |
 | `-10` | Reciprocity overdraft (`extracted + take > contributed`) | `ldg_take` (`recip_ok`) |
@@ -106,12 +107,16 @@ stack compiled directly to static Linux AArch64 machine code by the 3-stage seed
 
 ## Pure OM-2 Gate and Mutant Harness (`native/btwave/gate.om`)
 
-Build and run from repository root on Linux AArch64:
+Build and run from the repository root on Linux AArch64 (passing a scratch copy of
+`evidence/BTWAVE-P0` so committed `receipt.tsv` and `ipc.stdout` stay untouched; `gate.om` opens
+`native/btwave/*.om` relative to the working directory and fails at step `5` otherwise):
 
 ```sh
 cat native/btwave/trit.om native/btwave/gate.om | "$OMC" > /tmp/btwave-gate
 chmod +x /tmp/btwave-gate
-/tmp/btwave-gate "$OMC" evidence/BTWAVE-P0
+rm -rf /tmp/btwave-ev && cp -r evidence/BTWAVE-P0 /tmp/btwave-ev
+/tmp/btwave-gate "$OMC" /tmp/btwave-ev
+rm -rf /tmp/btwave-gate /tmp/btwave-ev
 ```
 
 | Gate exit | Meaning |

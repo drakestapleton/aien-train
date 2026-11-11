@@ -32,8 +32,9 @@ AArch64 原生机器码的非二进制算力与验证引擎。仓库内不包含
    - 利用 OM-2 `abstract CreditJ` 与 `abstract GrantJ` 在编译期隔离贡献积分与授权提取额度；任何类型混用均被
      `omc` 以编译错误码 `7` 拒绝（`4/4` 类型交换变异体被拒绝 [`MEASURED`]）。
    - 使用链式 256 位 FIPS 180-4 SHA-256 工作量收据更新 `Lchain` 摘要（IPC 主节点通过 `host_give_round` /
-     `rx_rcpt_ok` 调用 `rcpt_eq` 对接收帧与重算收据执行 32 字节恒定时间比对，`ldg_give` 内通过 `mode == 3`
-     翻转副本单字节触发 `-7`，`host_take_round` 在帧链前 8 字节与 `ldg_chid` 不一致时通过 `mode == 5` 触发 `-11`），
+     `rx_rcpt_ok` 调用 `rcpt_eq` 对接收帧与重算收据执行 32 字节恒定时间比对，不匹配时返回 `-44` 而非 `-7`；
+     `ldg_give` 内通过 `mode == 3` 翻转副本单字节触发 `-7`，`host_take_round` 在帧链前 8 字节与 `ldg_chid`
+     不一致时通过 `mode == 5` 触发 `-11`），
      严格维护归纳安全不变量 `extracted <= contributed`：零贡献寄生提取（`-9`）与透支提取（`-10`）均被无泄漏拦截；
      所有拒绝路径保持 `epoch`、`contributed`、`extracted` 与 `Lchain` 完全不变，同时 `ldg_step` 在入口处将
      `Lresp` 清零（Lean 4 定理在 `(epoch, contributed, extracted)` 数值与准入位模型上证明该不变量，不包含 `Lresp`）。

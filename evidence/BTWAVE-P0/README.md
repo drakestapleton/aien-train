@@ -22,7 +22,7 @@ nice 10; Lean 4 checked on Arm Cortex-A725 cores 0-1 @ 2808 MHz, nice 10):
 
 | Subject | Value |
 | --- | --- |
-| `aien-train` base | `d6c5769a696481cf71fcc460107e41936a3ab7ec` (`feat/btwave-ternary-p0`) |
+| `aien-train` base | `07a6411b5a51714f9eed728c0673dbe13ca250e2` (`feat/btwave-ternary-p0`) |
 | Root bootstrap seed | `omega-mv` `seed/rung0/seed0.hex` sha256 `baaf081fe6055a768485c5d25d7435681ce00b04cfa80b26c48169f78944e14d` |
 | Seeded compiler source | `omega-mv` `713c9c079c2d97b58a2832495ddc7a374d462758` `seed/omc/omc.om` sha256 `c86159627820cf5741be0a2a4c05df0efb78f5c91a652b986fec5d745baa62ed` |
 | Pinned `omc` binary | 3-stage `seed/out/omc` sha256 `f4fa7951816bbd09c5eaaae6692852a70c3c305164b365027c5b683dec7d63e9` (`674,212 B` `MEASURED`) |
@@ -51,7 +51,7 @@ Submitted verbatim to `https://agenttools.wolfram.com/mcp` (`WolframLanguageEval
 - `ledger_invariant_holds -> True`, `ledger_summary -> {2, 2, 12, 90, 90}`,
   `trace_sha256 -> "b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575"`.
 
-Native `btwave trace` stdout matches `expected-trace.out` byte for byte (`1,227 B`, sha256
+Native `btwave trace` stdout matches `expected-trace.out` byte for byte (`982 B`, sha256
 `b0c6399a7ae894148e8e1678a272add68385bdf67d6221044ded82216fb73575` `MEASURED`).
 
 ## Mutant Matrix (`receipt.tsv`: 22 Runtime/Contract/Trap Mutants + 4 Compile-Fail Swaps)
@@ -110,9 +110,16 @@ Checked with `lake env lean` (`leanprover/lean4:v4.35.0`, Mathlib `v4.35.0`, `rc
 ```sh
 cat native/btwave/trit.om native/btwave/gate.om | "$OMC" > /tmp/btwave-gate
 chmod +x /tmp/btwave-gate
-/tmp/btwave-gate "$OMC" evidence/BTWAVE-P0
-rm -f /tmp/btwave-gate
+rm -rf /tmp/btwave-ev && cp -r evidence/BTWAVE-P0 /tmp/btwave-ev
+/tmp/btwave-gate "$OMC" /tmp/btwave-ev
+rm -rf /tmp/btwave-gate /tmp/btwave-ev
 ```
+
+Run these commands from the repository root. The gate opens `native/btwave/*.om` relative to the
+working directory; from any other directory it prints `BTWAVE FAIL gate check failed at step 5`.
+The gate rewrites `receipt.tsv` and `ipc.stdout` in the directory it is given (`ipc.stdout`
+`elapsed_ns` varies per run); pass a copy of `evidence/BTWAVE-P0` to keep the committed receipts
+unchanged.
 
 No compiled ELF binaries are stored in `evidence/BTWAVE-P0/`.
 
