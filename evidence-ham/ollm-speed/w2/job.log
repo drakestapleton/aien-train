@@ -1,0 +1,22 @@
+pins: ~/work/hive/ham/OllmSpeed/b0/ollm-gb10=ce194d27c991b868 ~/work/hive/ham/OllmSpeed/b1/ollm-gb10=b7b4abcc28a577f9 ~/work/hive/ham/OllmSpeed/b1j/ollm-mut-j-gb10=a876770e3627a5bb ~/work/hive/ham/OllmSpeed/b1z/ollm-mut-z-gb10=c9752b6457a5442a 
+2026-11-10T12:16:48Z step mode2-n250 start
+2026-11-10T12:16:52Z step mode2-n250 rc=0
+2026-11-10T12:16:52Z step mutj-mode2 start
+2026-11-10T12:16:56Z step mutj-mode2 rc=41
+2026-11-10T12:16:56Z step b1-gscmp4 start
+2026-11-10T12:17:00Z step b1-gscmp4 rc=0
+2026-11-10T12:17:00Z step b1-gsample-n64 start
+2026-11-10T12:17:02Z step b1-gsample-n64 rc=0
+2026-11-10T12:17:02Z step mode1-n250 start
+2026-11-10T12:17:04Z step mode1-n250 rc=0
+pins: ~/work/hive/ham/OllmSpeed/b0/ollm-gb10=ce194d27c991b868 ~/work/hive/ham/OllmSpeed/b1/ollm-gb10=b7b4abcc28a577f9 ~/work/hive/ham/OllmSpeed/b1j/ollm-mut-j-gb10=a876770e3627a5bb ~/work/hive/ham/OllmSpeed/b1z/ollm-mut-z-gb10=c9752b6457a5442a 
+2026-11-10T12:17:04Z step mode4-n250 start
+2026-11-10T12:17:08Z step mode4-n250 rc=42
+2026-11-10T12:17:08Z step mode3-n250 start
+2026-11-10T12:17:10Z step mode3-n250 rc=0
+2026-11-10T12:17:10Z step mode6-smoke start
+2026-11-10T12:17:12Z step mode6-smoke rc=0
+2026-11-10T12:17:12Z step mode6-n250 start
+2026-11-10T12:17:15Z step mode6-n250 rc=0
+2026-11-10T12:17:15Z step mode5-n250 start
+2026-11-10T12:17:18Z step mode5-n250 rc=0

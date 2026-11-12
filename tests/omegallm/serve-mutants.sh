@@ -12,7 +12,8 @@
 # Every run is inside a private network namespace (bwrap --unshare-net, loopback only), so the
 # sloop mutant's 0.0.0.0 listener reaches no outside interface.
 # Env: OMC (the aarch64 pin of build.sh), CK, MERGES, OUT (receipt directory), BUILD (scratch for
-# the mutant binaries), CORES (default 8-9), PORT (default 18292). Prints one line per mutant,
+# the mutant binaries), CORES (default 8-9), PORT (default 18292; the gate's second server takes
+# PORT + 1). Prints one line per mutant,
 # `MUTANT name CAUGHT|MISSED|BUILD_FAIL ...`, then `MUTANTS caught=N of M`; exit 0 only when every
 # mutant is caught.
 set -u
@@ -33,7 +34,7 @@ for m in smeth:refuse_405 spath:refuse_404 sbig:refuse_413 sjson:refuse_bad_json
 		continue
 	fi
 	bwrap --dev-bind / / --unshare-net --proc /proc -- env OLLM="$BUILD/ollm-mut-$name" CK="$CK" \
-		MERGES="$MERGES" OUT="$OUT/$name" PORT="$PORT" CORES="$CORES" sh "$here/serve-check.sh" >"$OUT/$name.log" 2>&1
+		MERGES="$MERGES" OUT="$OUT/$name" PORT="$PORT" TPORT="$((PORT + 1))" CORES="$CORES" sh "$here/serve-check.sh" >"$OUT/$name.log" 2>&1
 	rc=$?
 	if [ $rc -ne 0 ] && grep -Eq "^(FAIL $want |$want 0 )" "$OUT/$name/referee.txt" 2>/dev/null; then
 		caught=$((caught + 1))

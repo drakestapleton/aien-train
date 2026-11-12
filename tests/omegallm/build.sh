@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build ollm (aien-train#52) from native/omegallm/*.om with the pinned seeded omc.
-# Usage: sh tests/omegallm/build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]
+# Usage: sh tests/omegallm/build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]
 # Env: TARGET (aarch64, the default, gb10, x86linux or x86efi), OMC (default ../omega-mv/seed/out/omc
 #      beside this clone for aarch64 and gb10, ../omega-mv-x86/seed/out/omc for x86linux,
 #      ../omega-efi-ident/seed/out/omc for x86efi), OUT (default ../build beside it), CORE (taskset core,
@@ -21,7 +21,9 @@
 # ocpumain (exactly one line) and gg.om's main adds the GPU commands gcmp, gcmp2, gtrain, gacmp,
 # gtrainf, geval and gprof on the raw NVIDIA driver (no CUDA). gpu/context.om, vector.om and launch.om are vendored
 # unmodified from aien-dev/CUDApp dcba8bb8 (native/nvrm/context.om, native/blackwell/vector.om and
-# launch.om). The output is ollm-gb10; mutant g (gg.om OMUTG) breaks the attention DK backward for
+# launch.om). gpu/batch.om is vendored unmodified from CUDApp branch ham/launch-batch 3b4f5807
+# (native/blackwell/batch.om, not merged in CUDApp; PROPOSED): one submission per batch, used only by
+# gdbench modes 5 and 6. The output is ollm-gb10; mutant g (gg.om OMUTG) breaks the attention DK backward for
 # gcmp and gcmp2, mutant h (gr.om OMUTH) sets the on-chip Adam beta1 to 0.8 for gacmp, mutant m
 # (gk.om OMUTM) makes the chip's fused dF ReLU mask (GEMM epilogue ep 2) FP > 2^-10 while its forward
 # and FP stay unchanged,
@@ -48,13 +50,16 @@
 # The pool file (CONTRACT-V3 section 2) follows data.om: lpool.om holds the bank-B globals oww, ogb
 # and oab on the Linux targets, epool.om one-element placeholders on x86efi (its v3 limit is the
 # v2 bank-A capacity).
-# serve (DRA-119, native/omegallm/serve.om): aarch64 starts with the line `om2` and concatenates
+# serve (DRA-119, native/omegallm/serve.om): aarch64 and gb10 start with the line `om2` and concatenate
 # net/http.om, net/json.om and net/jsonw.om (vendored unmodified from omega-mv e5b32567 seed/net/http.om,
 # seed/json/json.om and seed/json/jsonw.om; sha256 below, checked at build) before the ollm units and
-# serve.om after them. gb10, x86linux and x86efi take noserve.om, whose cmdserve exits 2. The serve
-# mutants (aarch64 only; serve.om OMUTMETH, OMUTPATH, OMUTBIG, OMUTJSON, OMUTLOOP, OMUTSEED, OMUTMID
-# set to 0) are smeth, spath, sbig, sjson, sloop, sseed and smid; tests/omegallm/serve-mutants.sh
-# requires serve-check.sh to fail on each.
+# serve.om after them. x86linux and x86efi take noserve.om, whose cmdserve exits 2. gb10 adds gserve
+# and gsample (serve and sample with the per-token forward on the chip, gpu/gg.om) and gscmp (that
+# forward against the CPU's); mutant z (gg.om OMUTZ) reads the logits of the row past the context,
+# which gscmp must catch.
+# The serve mutants (serve.om OMUTMETH, OMUTPATH, OMUTBIG, OMUTJSON, OMUTLOOP, OMUTSEED, OMUTMID set
+# to 0) are smeth, spath, sbig, sjson, sloop, sseed and smid; tests/omegallm/serve-mutants.sh requires
+# serve-check.sh to fail on each.
 # Mutants (ollm-mut-X, one changed line) plant a defect the checks must catch. Variants (ollm-var-X)
 # h5 and h7 (two changed lines) set both gcheck steps GCH and GCH2 to 1e-5 (h5) or 1e-7 (h7), the step
 # sizes that the README's GCH section rejects; r0 (gk.om OKREU 0, one changed line) clears the GEMM FFMA
@@ -80,7 +85,7 @@ OUT=${OUT:-$here/../build}
 CORE=${CORE:-6}
 mut= kind=
 if [ $# -ge 1 ]; then
-  { [ "$1" = --mutant ] || [ "$1" = --variant ]; } && [ $# -eq 2 ] || { echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]" >&2; exit 2; }
+  { [ "$1" = --mutant ] || [ "$1" = --variant ]; } && [ $# -eq 2 ] || { echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]" >&2; exit 2; }
   kind=$1 mut=$2
 fi
 got=$(sha256sum "$OMC" | cut -d' ' -f1)
@@ -88,7 +93,7 @@ got=$(sha256sum "$OMC" | cut -d' ' -f1)
 mkdir -p "$OUT"
 src=$here/native/omegallm
 name=ollm
-if [ "$TARGET" = aarch64 ]; then
+if [ "$TARGET" = aarch64 ] || [ "$TARGET" = gb10 ]; then
   ( cd "$src/net" && sha256sum -c --quiet - ) <<'EOF' || { echo "NET_PIN_MISMATCH" >&2; exit 3; }
 aff258ecd3858454056811a5e6fe1f660f9d650a7207d6c41885105110e046a7  http.om
 456254fc754ea35103ced480407b24fc1a3896d094b90ae0e9623e7b6594e2d2  json.om
@@ -112,7 +117,7 @@ if [ "$TARGET" = gb10 ]; then
   [ "$n" = 1 ] || { echo "MAIN_COUNT $n, want 1" >&2; exit 4; }
   sed 's/^fn main to int$/fn ocpumain to int/' "$OUT/ollm.om" > "$OUT/ollm.tmp.om"
   g=$src/gpu
-  cat "$OUT/ollm.tmp.om" "$g/context.om" "$g/vector.om" "$g/launch.om" "$g/gk.om" "$g/gr.om" "$g/gb.om" "$g/gg.om" > "$OUT/ollm.om"
+  cat "$OUT/ollm.tmp.om" "$g/context.om" "$g/vector.om" "$g/launch.om" "$g/batch.om" "$g/gk.om" "$g/gr.om" "$g/gb.om" "$g/gg.om" > "$OUT/ollm.om"
   rm -f "$OUT/ollm.tmp.om"
 fi
 case "$kind$mut" in
@@ -140,6 +145,9 @@ case "$kind$mut" in
   --mutantv) pat='s/^const OMUTV ulong 1$/const OMUTV ulong 0/' want=1 ;;
   --mutantn) pat='s/^const OMUTN ulong 1$/const OMUTN ulong 0/' want=1 ;;
   --mutanty) pat='s/^const OWC ulong 15833472$/const OWC ulong 8400/;s/^const OGC ulong 15833472$/const OGC ulong 5000/;s/^const OAC ulong 15016192$/const OAC ulong 12344/;s/^const OMUTY ulong 1$/const OMUTY ulong 0/' want=4 ;;
+  --mutantz) pat='s/^const OMUTZ ulong 1$/const OMUTZ ulong 0/' want=1 ;;
+  --mutantj) pat='s/^const OMUTJ ulong 1$/const OMUTJ ulong 0/' want=1 ;;
+  --mutanti) pat='s/^const OMUTI ulong 1$/const OMUTI ulong 0/' want=1 ;;
   --mutantsmeth) pat='s/^const OMUTMETH ulong 1$/const OMUTMETH ulong 0/' want=1 ;;
   --mutantspath) pat='s/^const OMUTPATH ulong 1$/const OMUTPATH ulong 0/' want=1 ;;
   --mutantsbig) pat='s/^const OMUTBIG ulong 1$/const OMUTBIG ulong 0/' want=1 ;;
@@ -151,7 +159,7 @@ case "$kind$mut" in
   --varianth7) pat='s/^const GCH f64 0\.000001$/const GCH f64 0.0000001/;s/^const GCH2 f64 0\.00000025$/const GCH2 f64 0.0000001/' want=2 ;;
   --variantr0) pat='s/^const OKREU ulong 1$/const OKREU ulong 0/' want=1 ;;
   --variantbx) pat='s/^const OWC ulong 15833472$/const OWC ulong 8400/;s/^const OGC ulong 15833472$/const OGC ulong 5000/;s/^const OAC ulong 15016192$/const OAC ulong 12344/' want=3 ;;
-  *) echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]" >&2; exit 2 ;;
+  *) echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]" >&2; exit 2 ;;
 esac
 if [ -n "$mut" ]; then
   [ "$kind" = --mutant ] && name=ollm-mut-$mut || name=ollm-var-$mut

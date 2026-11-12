@@ -1,0 +1,10 @@
+2026-11-10T12:16:31Z pre loadavg: 20.13 19.38 18.02 17/3987 1520523
+2026-11-10T12:16:31Z stop motor-revival.service
+2026-11-10T12:16:41Z stop rc=0 state=inactive
+2026-11-10T12:16:48Z open rc=0: spark-window: note, other lanes also want the chip (L679 L332 L424 L401 L400 L386 L312 L354 L355 L356 L314 L313 L352 L369 L371 L375 L376 L788). Courtesy rule (Drake 2026-10-24): post what you run and for how long on ~/handoffs/BOARD.md, let anyone mid-measurement finish, step aside if asked. spark-w
+2026-11-10T12:16:48Z window 20261110T121641Z-532166 held
+2026-11-10T12:16:48Z job start, budget 718s
+2026-11-10T12:17:18Z job rc=0 (124 = job budget ran out)
+2026-11-10T12:17:20Z close rc=0
+2026-11-10T12:17:20Z restore: start motor-revival.service (stopped 49 s ago)
+2026-11-10T12:22:50Z restore: health_ok=0 restore_s=330 stop_to_answer_s=379 MainPID=2352949 NRestarts=4 ActiveState=active SubState=running 
