@@ -84,7 +84,7 @@ case "$TARGET" in
             OMC=${OMC:-$here/../omega-mv-x86/seed/out/omc} lead='target x86linux' plat=lio.om pool=lpool.om ext= ;;
   x86efi) PIN=3ad9f10f64309e7acf8a725082b28e23a2a4aeb07e98322fb4dc0fcd8fc93194
           OMC=${OMC:-$here/../omega-efi-ident/seed/out/omc} lead='target x86efi' plat=eio.om pool=epool.om ext=.efi ;;
-  a64efi) PIN=34c51cdc467a0103700786ed5acea49db8a919ce277c62c8e5b680d476022f32
+  a64efi) PIN=ef27690591c86cab8cd2fefed1bf3bf5b7f29145f344fa3c6b9fc1af1b1fba22
           RTPIN=e778b2ce15960e658a461c926388b17005e39de58bf7d1c7e216e8881a5293dd
           OMC=${OMC:-$here/../omega-mv-a64efi/seed/out/omc} lead='target a64efi' plat=eio.om pool=epool.om ext=-aa64.efi ;;
   *) echo "TARGET must be aarch64, gb10, x86linux, x86efi or a64efi" >&2; exit 2 ;;
