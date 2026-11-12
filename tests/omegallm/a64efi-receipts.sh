@@ -2,7 +2,9 @@
 # AArch64 UEFI receipts for ollm: build the a64efi image (ollm-aa64.efi), boot it as
 # \EFI\BOOT\BOOTAA64.EFI on a FAT disk under QEMU virt + EDK2 and compare its \OLLM\OUT.TXT and the
 # files it wrote with a Linux build's run of the same job (tests/omegallm/efi-job.txt). Mutant b
-# (OMUTB, a wrong gradient factor) must give a different body. On an AArch64 host with /dev/kvm the
+# (OMUTB, a wrong gradient factor) must give a different body. A third boot runs the typed conversation
+# (`ask`, eio.om) with two lines typed on the console and requires each answer to equal what the Linux
+# build's `sample` prints for the same line and seed. On an AArch64 host with /dev/kvm the
 # CPU is the host's (KVM); elsewhere QEMU emulates one. Virtualized evidence, not hardware.
 # Usage: sh tests/omegallm/a64efi-receipts.sh   (from the directory that holds the aien-train clone
 #        as ./aien-train, with data/TinyStoriesV2-GPT4-valid.txt and run/v0/ck-20000.bin beside it)
@@ -78,5 +80,28 @@ row main-fsck "fsck exit 0" "$(tail -n 1 "$E/main/fsck.txt")"
 sh "$t/efi-check.sh" "$E/mut-b/OUT.TXT" "$E/ref.out" "$jobs" "$bytes" > "$E/mut-b/check.txt" 2>&1
 [ "$(tail -n 1 "$E/mut-b/check.txt")" = EQUAL ] && got=same || got=differs
 row mut-b differs "$got"
+
+# ask: `ask \\OLLM\\CK.BIN 7 60 700`, then the keys: a line with a mistyped character removed by Backspace,
+# a second line, and an empty line that ends the conversation. Turn t uses seed 7 + t.
+d=$W/ask; mkdir -p "$d" "$E/ask"
+dd if=/dev/zero of="$d/disk.img" bs=1048576 count=64 2> /dev/null
+mformat -i "$d/disk.img" -F -v ALLEN :: && mmd -i "$d/disk.img" ::/EFI ::/EFI/BOOT ::/OLLM
+mcopy -i "$d/disk.img" "$W/be/ollm-aa64.efi" ::/EFI/BOOT/BOOTAA64.EFI
+printf 'ask \\OLLM\\CK.BIN 7 60 700\n' > "$d/JOB.TXT"; mcopy -i "$d/disk.img" "$d/JOB.TXT" ::/OLLM/JOB.TXT
+mcopy -i "$d/disk.img" "$CK" ::/OLLM/CK.BIN
+printf 'restart when done\n' > "$d/REBOOT.TXT"; mcopy -i "$d/disk.img" "$d/REBOOT.TXT" ::/OLLM/REBOOT.TXT
+# shellcheck disable=SC2086
+(sleep 12; printf 'Once upon a tix\010me\r'; sleep 12; printf 'The dog\r'; sleep 12; printf '\r'; sleep 4; printf 'k') |
+	timeout -k 5 "$WAIT" taskset -c "$CORE" nice -n 19 qemu-system-aarch64 -M virt $accel -m 3072 -smp 1 \
+		-display none -no-reboot -bios "$CODE" -drive if=none,id=d0,format=raw,file="$d/disk.img" \
+		-device virtio-blk-device,drive=d0 -net none -serial stdio -monitor none > "$E/ask/serial.log" 2>&1
+mcopy -n -i "$d/disk.img" ::/OLLM/OUT.TXT "$d/OUT.TXT" 2> /dev/null && cp "$d/OUT.TXT" "$E/ask/OUT.TXT"
+{
+	printf 'You: Once upon a time\n'; taskset -c "$CORE" "$W/ba/ollm" sample "$CK" 7 60 700 'Once upon a time'; echo
+	printf 'You: The dog\n'; taskset -c "$CORE" "$W/ba/ollm" sample "$CK" 8 60 700 'The dog'; echo
+} > "$E/ask/want.txt"
+tr -d '\r' < "$E/ask/OUT.TXT" 2> /dev/null | sed -n '/^You: /,/^J /p' | grep -v '^J ' > "$E/ask/got.txt"
+cmp -s "$E/ask/got.txt" "$E/ask/want.txt" && got=equal || got=differs
+row ask equal "$got"
 cat "$E/summary.tsv"
 ! grep -q 'FAIL$' "$E/summary.tsv"
