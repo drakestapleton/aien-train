@@ -3,19 +3,19 @@ ID cpu=- fw=Ubuntu distribution of EDK II fwrev=00010000 smbios=QEMU/KVM Virtual
 > mathck \OLLM\MATHREF.TXT
 M e 3017 1 3cb37f4016f424e8 270
 M l 2122 2 3cb84aa00c26b048 337
-J 19
+J 11
 > adamck
 A 5 3cd046ce38e38e38 0
-J 8
+J 6
 > prep \OLLM\STORIES.TXT \OLLM\TR.BIN \OLLM\HE.BIN
 P 27630 24867 2763 19883834 2220914
-J 2533
+J 1321
 > base \OLLM\TR.BIN \OLLM\HE.BIN
 B 4415645 3295113
 J 337
 > init \OLLM\S.CK 256 8 16 2 32 2 2 52 200 1000
 I 8400
-J 21
+J 9
 > gcheck \OLLM\S.CK \OLLM\TR.BIN
 c 74 -2292031573 -2292031453
 c 2392 -1656601474 -1656601522
@@ -94,22 +94,22 @@ c 8388 -1444072900 -1444072417
 c 8384 -13522730165 -13522730047
 c 8398 11773810263 11773809927
 C 76 3f3ef524b9d98e9b 472375 6401 0
-J 77
+J 72
 > train \OLLM\S.CK \OLLM\TR.BIN 20 10
 T 10 5550748
 T 20 5503491
-J 94
+J 78
 > eval \OLLM\S.CK \OLLM\HE.BIN 16
 E 20 16 5509940 7949163
-J 11
+J 8
 > eval \OLLM\CK.BIN \OLLM\HE.BIN 64
 E 20000 64 8237940 11884835
-J 694
+J 659
 > sample \OLLM\CK.BIN 7 200 0 "Once upon a time"
 , there was a little girl named Lily. She liked to play with his friends and said, "I will help you to the park." The bird said, "I will help you to the park." The bird said, "I will help you to the p
-J 2310
+J 1828
 > sample \OLLM\CK.BIN 7 200 800 "Once upon a time"
 , there was a plant named Dandy went to the ball. She played together, "Mom. I will all think!" Buzzz and said, "Wow, Tim. Let's my car and the of swings not clean anymore. I have to his toys."
 Ben an
-J 2387
-OLLM DONE 11 8608
+J 1871
+OLLM DONE 11 6263
