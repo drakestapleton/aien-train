@@ -1,9 +1,9 @@
 #!/bin/sh
 # Build ollm (aien-train#52) from native/omegallm/*.om with the pinned seeded omc.
 # Usage: sh tests/omegallm/build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]
-# Env: TARGET (aarch64, the default, gb10, x86linux or x86efi), OMC (default ../omega-mv/seed/out/omc
-#      beside this clone for aarch64 and gb10, ../omega-mv-x86/seed/out/omc for x86linux,
-#      ../omega-efi-ident/seed/out/omc for x86efi), OUT (default ../build beside it), CORE (taskset core,
+# Env: TARGET (aarch64, the default, gb10, x86linux, x86efi or a64efi), OMC (default
+#      ../omega-mv/seed/out/omc beside this clone for aarch64 and gb10, ../omega-mv-x86/seed/out/omc for
+#      x86linux, ../omega-efi-ident/seed/out/omc for x86efi, ../omega-mv-a64efi/seed/out/omc for a64efi), OUT (default ../build beside it), CORE (taskset core,
 #      default 6).
 # Each target has its own pinned omc: aarch64 is omega-mv e5b32567 (the v0 pin); x86linux is
 # omega-mv main ba5559d9, whose omc has the x86-64 Linux backend with SSE2 floats (docs/X86-LINUX.md);
@@ -12,6 +12,11 @@
 # whose omc adds the UEFI x86-64 backend with efi 12 (files), efi 13 (console) and efi 14 (identity).
 # The receipts in evidence/OMEGALLM/efi and imac were built with omc b4f45121 from #1015's commit
 # 5ce9ecaa, an ancestor of d3d1b1bc (evidence/OMEGALLM/efi/repin-d3d1b1bc.txt).
+# a64efi is the AArch64 UEFI application (omega-mv docs/A64-EFI.md): ollm-aa64.efi, started by a 64-bit Arm
+# firmware with no operating system (\EFI\BOOT\BOOTAA64.EFI). Its source is x86efi's with the first line
+# `target a64efi` and, right after it, seed/a64efi/efirt.om taken from the checkout that holds OMC (the efi
+# word of that target is Omega code; it is not copied into this repository). Its sha256 is pinned beside
+# the compiler's (RTPIN); another efirt.om is refused with EFIRT_PIN_MISMATCH, exit 3.
 # For x86linux and x86efi the concatenated source starts with the opt-in line `target x86linux` or
 # `target x86efi`; every later line is the same as the aarch64 source except the platform unit, which
 # is lio.om on Linux and eio.om on UEFI (CONTRACT §9). The x86efi output is ollm.efi, a PE32+ EFI
@@ -79,7 +84,10 @@ case "$TARGET" in
             OMC=${OMC:-$here/../omega-mv-x86/seed/out/omc} lead='target x86linux' plat=lio.om pool=lpool.om ext= ;;
   x86efi) PIN=3ad9f10f64309e7acf8a725082b28e23a2a4aeb07e98322fb4dc0fcd8fc93194
           OMC=${OMC:-$here/../omega-efi-ident/seed/out/omc} lead='target x86efi' plat=eio.om pool=epool.om ext=.efi ;;
-  *) echo "TARGET must be aarch64, gb10, x86linux or x86efi" >&2; exit 2 ;;
+  a64efi) PIN=34c51cdc467a0103700786ed5acea49db8a919ce277c62c8e5b680d476022f32
+          RTPIN=e778b2ce15960e658a461c926388b17005e39de58bf7d1c7e216e8881a5293dd
+          OMC=${OMC:-$here/../omega-mv-a64efi/seed/out/omc} lead='target a64efi' plat=eio.om pool=epool.om ext=-aa64.efi ;;
+  *) echo "TARGET must be aarch64, gb10, x86linux, x86efi or a64efi" >&2; exit 2 ;;
 esac
 OUT=${OUT:-$here/../build}
 CORE=${CORE:-6}
@@ -90,6 +98,12 @@ if [ $# -ge 1 ]; then
 fi
 got=$(sha256sum "$OMC" | cut -d' ' -f1)
 [ "$got" = "$PIN" ] || { echo "OMC_PIN_MISMATCH $got" >&2; exit 3; }
+if [ "$TARGET" = a64efi ]; then
+  # the efi word of a64efi is Omega source beside the compiler; it is part of the image, so it is pinned too
+  rt=$(dirname "$OMC")/../a64efi/efirt.om
+  got=$(sha256sum "$rt" 2> /dev/null | cut -d' ' -f1)
+  [ "$got" = "$RTPIN" ] || { echo "EFIRT_PIN_MISMATCH ${got:-missing}" >&2; exit 3; }
+fi
 mkdir -p "$OUT"
 src=$here/native/omegallm
 name=ollm
@@ -106,6 +120,7 @@ else
 fi
 {
   [ -z "$lead" ] || printf '%s\n' "$lead"
+  [ "$TARGET" != a64efi ] || cat "$(dirname "$OMC")/../a64efi/efirt.om"
   # shellcheck disable=SC2086
   [ -z "$pre" ] || cat $pre
   cat "$src/math.om" "$src/data.om" "$src/$pool" "$src/model.om" "$src/adam.om" "$src/ckpt.om" "$src/bpe.om" "$src/cli.om" "$src/$plat" "$post"
