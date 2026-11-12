@@ -96,10 +96,15 @@ printf 'restart when done\n' > "$d/REBOOT.TXT"; mcopy -i "$d/disk.img" "$d/REBOO
 		-display none -no-reboot -bios "$CODE" -drive if=none,id=d0,format=raw,file="$d/disk.img" \
 		-device virtio-blk-device,drive=d0 -net none -serial stdio -monitor none > "$E/ask/serial.log" 2>&1
 mcopy -n -i "$d/disk.img" ::/OLLM/OUT.TXT "$d/OUT.TXT" 2> /dev/null && cp "$d/OUT.TXT" "$E/ask/OUT.TXT"
-{
-	printf 'You: Once upon a time\n'; taskset -c "$CORE" "$W/ba/ollm" sample "$CK" 7 60 700 'Once upon a time'; echo
-	printf 'You: The dog\n'; taskset -c "$CORE" "$W/ba/ollm" sample "$CK" 8 60 700 'The dog'; echo
-} > "$E/ask/want.txt"
+# want LINE SEED: the typed line and the Linux build's answer, with a line feed added only when the
+# answer does not end in one (the image's rule, eio.om oask)
+want() {
+	printf 'You: %s\n' "$1"
+	taskset -c "$CORE" "$W/ba/ollm" sample "$CK" "$2" 60 700 "$1" > "$d/ans"
+	cat "$d/ans"
+	[ "$(tail -c 1 "$d/ans" | od -An -tu1 | tr -d ' ')" = 10 ] || echo
+}
+{ want 'Once upon a time' 7; want 'The dog' 8; } > "$E/ask/want.txt"
 tr -d '\r' < "$E/ask/OUT.TXT" 2> /dev/null | sed -n '/^You: /,/^J /p' | grep -v '^J ' > "$E/ask/got.txt"
 cmp -s "$E/ask/got.txt" "$E/ask/want.txt" && got=equal || got=differs
 row ask equal "$got"
