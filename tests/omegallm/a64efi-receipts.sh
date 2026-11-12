@@ -102,7 +102,8 @@ want() {
 	printf 'You: %s\n' "$1"
 	taskset -c "$CORE" "$W/ba/ollm" sample "$CK" "$2" 60 700 "$1" > "$d/ans"
 	cat "$d/ans"
-	[ "$(tail -c 1 "$d/ans" | od -An -tu1 | tr -d ' ')" = 10 ] || echo
+	# no line feed after an empty answer either: the typed line already ended in one (eio.om olc)
+	[ ! -s "$d/ans" ] || [ "$(tail -c 1 "$d/ans" | od -An -tu1 | tr -d ' ')" = 10 ] || echo
 }
 { want 'Once upon a time' 7; want 'The dog' 8; } > "$E/ask/want.txt"
 tr -d '\r' < "$E/ask/OUT.TXT" 2> /dev/null | sed -n '/^You: /,/^J /p' | grep -v '^J ' > "$E/ask/got.txt"
