@@ -1,4 +1,4 @@
-date 2026-11-12T07:22:14Z machine aarch64 accel -cpu host -enable-kvm
+date 2026-11-12T07:44:34Z machine aarch64 accel -cpu host -enable-kvm
 qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
 firmware: 8ff1fb8da2d8baf739bfdf020ff9ede225172c3a1b9d98e64e2b7935fd5ad4ab QEMU_EFI.fd
-aien-train: cd14729b283d6a23729c56912efb6b3f280b6200 status 0
+aien-train: 465a5e77481988d3e80fb828b0aea8176946715a status 0
