@@ -19,7 +19,10 @@ here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"
 bw="bwrap --dev-bind / / --dev /dev --bind /dev/shm /dev/shm --proc /proc --"
 # gserve opens the chip through /dev/nvidia*, which a fresh --dev /dev does not hold
-[ "$VERB" = gserve ] && bw="bwrap --dev-bind / / --proc /proc --"
+case "$VERB" in
+  gserve|gserveb) bw="bwrap --dev-bind / / --proc /proc --" ;;
+esac
+if [ "$VERB" = gserveb ]; then export SAMPLE_VERB=gsampb; fi
 {
 	echo "date $(date -u +%FT%TZ)"
 	echo "host $(hostname) $(uname -m)"

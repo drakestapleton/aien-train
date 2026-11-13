@@ -29,6 +29,9 @@ PORT, OLLM, CK, MERGES = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
 TPORT = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 ALLEN = sys.argv[6] if len(sys.argv) > 6 else "/opt/allen-chat/system-prompt.txt"
 TLOG = os.environ.get("SERVE_TLOG", "")
+SAMPLE_VERB = os.environ.get("SAMPLE_VERB", "sample")
+if SAMPLE_VERB not in ("sample", "gsample", "gsampb"):
+    raise SystemExit("unsupported SAMPLE_VERB")
 # optional: a directory for the parity files (served and sampled bytes per case)
 PDIR = os.environ.get("SERVE_PARITY_DIR") or None
 HOST = "127.0.0.1"
@@ -79,13 +82,13 @@ def template(msgs):
 
 
 def oracle_raw(msgs, seed, n, tm):
-    p = subprocess.run([OLLM, "sample", CK, str(seed), str(n), str(tm), template(msgs), MERGES],
+    p = subprocess.run([OLLM, SAMPLE_VERB, CK, str(seed), str(n), str(tm), template(msgs), MERGES],
                        capture_output=True, check=True)
     return p.stdout
 
 
 def oracle_tpl(tpl, seed, n, tm):
-    p = subprocess.run([OLLM, "sample", CK, str(seed), str(n), str(tm), tpl, MERGES],
+    p = subprocess.run([OLLM, SAMPLE_VERB, CK, str(seed), str(n), str(tm), tpl, MERGES],
                        capture_output=True, check=True)
     return p.stdout.decode("utf-8", errors="replace")
 
