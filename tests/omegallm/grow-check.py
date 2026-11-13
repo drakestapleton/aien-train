@@ -6,6 +6,8 @@ Runs product and reduced-bank cases, then requires each compiled mutation to fai
 """
 import hashlib
 import json
+import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -119,6 +121,32 @@ def check(binary, root):
     return 'PASS'
 
 
+def check_chunks(binary, root, chunk):
+    root.mkdir()
+    old, new = root / 'old.ck', root / 'grown.ck'
+    run(binary, 'init', old, 4096, 1, 256, 1, 1, 1, 1, 31, 3, 300)
+    before = old.read_bytes()
+    count = struct.unpack_from('<Q', before, 96)[0]
+    width = struct.unpack_from('<Q', before, 24)[0]
+    assert count > chunk + 1, 'fixture must span multiple snapshot chunks'
+    run(binary, 'grow', old, new, 2, 3, 300)
+    after = new.read_bytes()
+    grown = struct.unpack_from('<Q', after, 96)[0]
+    prefix = 8 * (count - width)
+    assert before[112:112+prefix] == after[112:112+prefix], 'multi-chunk learned bytes changed'
+    assert before[112+prefix:112+8*count] == after[112+8*(grown-width):112+8*grown], 'multi-chunk gain changed'
+    assert old.read_bytes() == before
+    for index in (chunk + 1, count - 1):
+        corrupt = bytearray(before)
+        struct.pack_into('<d', corrupt, 112 + 8*index, float('nan'))
+        struct.pack_into('<Q', corrupt, 104, ref.fnv1a64(memoryview(corrupt)[112:]))
+        bad, out = root / 'bad.ck', root / 'refused.ck'
+        bad.write_bytes(corrupt)
+        run(binary, 'grow', bad, out, 2, 3, 300, expected=54)
+        assert not out.exists()
+    return 'PASS'
+
+
 def compile_source(omc, source, out):
     with out.open('wb') as stream:
         p = subprocess.run([str(omc)], input=source.encode(), stdout=stream, stderr=subprocess.PIPE, timeout=120)
@@ -134,16 +162,16 @@ def main():
     with tempfile.TemporaryDirectory(prefix='grow-check-') as tmp:
         root = Path(tmp)
         results['product'] = check(binary, root / 'product')
-        # Use exactly the existing bx variant capacities; compile an independent copy.
-        bank = source
-        for old, new in [('const OWC ulong 15833472', 'const OWC ulong 8400'),
-                         ('const OGC ulong 15833472', 'const OGC ulong 5000'),
-                         ('const OAC ulong 15016192', 'const OAC ulong 12344')]:
-            assert bank.count(old) == 1
-            bank = bank.replace(old, new)
-        bank_binary = root / 'bank'
-        compile_source(omc, bank, bank_binary)
-        results['cross_bank'] = check(bank_binary, root / 'cross-bank')
+        # Build the existing variant instead of copying its capacities into this test.
+        bank = root / 'bank-build'
+        env = dict(os.environ, TARGET='aarch64', OMC=str(omc), OUT=str(bank),
+                   CORE=str(min(os.sched_getaffinity(0))))
+        built = subprocess.run(['sh', str(Path(__file__).with_name('build.sh')),
+                                '--variant', 'bx'], env=env, capture_output=True, timeout=120)
+        assert built.returncode == 0, built.stderr.decode(errors='replace')
+        results['cross_bank'] = check(bank / 'ollm-var-bx', root / 'cross-bank')
+        chunk = int(re.search(r'^const OCH ulong (\d+)$', source, re.M).group(1))
+        results['multiple_chunks'] = check_chunks(binary, root / 'chunks', chunk)
         mutations = {
             'attention_not_silent': ('oiset opwo l mul get og 2 get og 2 0.0', 'oiset opwo l mul get og 2 get og 2 0.1'),
             'ffn_not_silent': ('oiset opw2 l mul get og 2 get og 4 0.0', 'oiset opw2 l mul get og 2 get og 4 0.1'),
@@ -163,6 +191,19 @@ def main():
                 results[name] = 'CAUGHT: ' + str(exc)
             else:
                 raise AssertionError('surviving mutant: ' + name)
+        start = source.index('fn ogrowsnap ')
+        stop = source.index('fn ogrowcopy ', start)
+        snap = source[start:stop]
+        assert snap.count('for q ulong ocn n') == 1
+        truncated = source[:start] + snap.replace('for q ulong ocn n', 'for q ulong 1') + source[stop:]
+        mutant = root / 'truncated-snapshot'
+        compile_source(omc, truncated, mutant)
+        try:
+            check_chunks(mutant, root / 'truncated-chunks', chunk)
+        except AssertionError as exc:
+            results['truncated_snapshot'] = 'CAUGHT: ' + str(exc)
+        else:
+            raise AssertionError('surviving truncated snapshot mutant')
     print(json.dumps(results, indent=2))
     print('GROW_PASS')
 
