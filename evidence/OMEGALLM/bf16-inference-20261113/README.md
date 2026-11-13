@@ -9,6 +9,8 @@ Run: SPARK_WINDOW supplied by spark-window run, CPU3 nice19, python3 tests/omega
 26 checks passed, including 8 comparisons of 250 steps, exact f32 and legacy BF16 regressions, dispatch counts, sampler repeatability and a compiled no-BF16 control.
 Full numerical outputs are retained here; failures abort the gate. Existing 0.25-nat tolerance is unchanged.
 
-Serving: VERB=gserveb PORT=18591 TPORT=18592 CORES=3 sh tests/omegallm/serve-check.sh, with OLLM=the same candidate, CK=golden and MERGES=the same tokenizer. All 122 checks passed. Sanitized summary and original log hash are retained; full local log is in /home/drakestapleton/work/hive/omega-finish-20261113/llm-checks/serve-r1.log.
+Serving: VERB=gserveb PORT=18591 TPORT=18592 CORES=3 sh tests/omegallm/serve-check.sh, with OLLM=the same candidate, CK=golden and MERGES=the same tokenizer. All 122 checks passed. Sanitized summary and original log hash are retained; full local log is in $WORK/llm-checks/serve-r1.log.
 
 The new path uses BF16 operands for attention-output and FFN projections; accumulation, attention and output logits retain f32. This evidence covers the supplied checkpoints and prompts only. It does not prove a universal error bound, performance improvement, all-BF16 storage, or final CPU qualification of the newer checkpoint. Existing production golden weights remain the deployment input.
+
+Public path aliases: $WORK is the qualification workspace; $MODELS is the local model store; $R11B is the rung-11b training workspace. Original machine paths are omitted. The complete original logs and result.json remain in the qualification workspace; artifact content hashes are unchanged. Path substitutions are the only edits to the published raw result and build transcript.
