@@ -53,3 +53,9 @@ Work by stream. `docs/PLAN.md` maps each stream to its directory, branch and out
 
 - `README.md`: the thesis and layout.
 - `docs/PLAN.md`: streams, directories, branches and rules.
+
+## Omega LLM pre-review
+
+Before reviewing or landing changes under native/omegallm, tests/omegallm or
+docs/omegallm, read REVIEW-LESSONS.md and run
+python3 tests/omegallm/pre-review.py in addition to the relevant behavior gates.
