@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -34,8 +35,10 @@ def check(binary, root):
         run(binary, 'init', old, 256, 8, 16, 2, 32, 2, 2, 17, 12, 3000,
             *([] if fmt == 1 else [2]))
         run(binary, 'train', old, train, 3, 1)
-        before = old.read_bytes()
         src = ref.read_ck1(old)
+        src['params'][0] = -0.0  # exercise bit preservation, not merely float equality
+        old.write_bytes(ref.ck1_bytes(src))
+        before = old.read_bytes()
         assert any(src['m']) and any(src['v']), 'fixture must have optimizer history'
         out = run(binary, 'grow', old, new, 4, 12, 3000)
         dst = ref.read_ck1(new)
@@ -51,7 +54,7 @@ def check(binary, root):
         for name, off, rows, cols in ref.tensor_specs(dst['c']):
             actual = dst['params'][off:off+rows*cols]
             if name in source_tensors:
-                assert actual == source_tensors[name], ('learned tensor changed', name)
+                assert struct.pack('<%dd' % len(actual), *actual) == struct.pack('<%dd' % len(actual), *source_tensors[name]), ('learned tensor changed', name)
             elif name.split('.')[0] in ('wo', 'w2'):
                 assert actual == [0.0] * (rows*cols), ('residual not silent', name)
             else:
@@ -90,7 +93,7 @@ def check(binary, root):
         old_tensors = {n: learned['params'][o:o+r*c] for n,o,r,c in ref.tensor_specs(learned['c'])}
         for name, off, rows, cols in ref.tensor_specs(deeper['c']):
             if name in old_tensors:
-                assert deeper['params'][off:off+rows*cols] == old_tensors[name], ('repeat growth lost tensor', name)
+                assert struct.pack('<%dd' % (rows*cols), *deeper['params'][off:off+rows*cols]) == struct.pack('<%dd' % (rows*cols), *old_tensors[name]), ('repeat growth lost tensor', name)
         for index, args in enumerate([(2,12,3000), (1,12,3000), (17,12,3000), (4,0,3000),
                                       (4,1000000,3000), (4,12,0)]):
             bad = root / f'bad{fmt}-{index}.ck'
@@ -144,6 +147,7 @@ def main():
         mutations = {
             'attention_not_silent': ('oiset opwo l mul get og 2 get og 2 0.0', 'oiset opwo l mul get og 2 get og 2 0.1'),
             'ffn_not_silent': ('oiset opw2 l mul get og 2 get og 4 0.0', 'oiset opw2 l mul get og 2 get og 4 0.1'),
+            'signed_zero_lost': ('ogrowcopy oldg', 'ogrowcopy oldg\nowp 0 fabs owg 0'),
             'lost_old_weights': ('ogrowcopy oldg', 'note mutation: omit learned weights'),
             'lost_final_gain': ('owp add get og 33 j ocsg add oldg j', 'owp add get og 33 j 1.0'),
             'stale_optimizer': ('ozerom mul 2 p', 'note mutation: omit optimizer reset'),
