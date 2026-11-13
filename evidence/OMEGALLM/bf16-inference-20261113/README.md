@@ -14,3 +14,5 @@ Serving: VERB=gserveb PORT=18591 TPORT=18592 CORES=3 sh tests/omegallm/serve-che
 The new path uses BF16 operands for attention-output and FFN projections; accumulation, attention and output logits retain f32. This evidence covers the supplied checkpoints and prompts only. It does not prove a universal error bound, performance improvement, all-BF16 storage, or final CPU qualification of the newer checkpoint. Existing production golden weights remain the deployment input.
 
 Public path aliases: $WORK is the qualification workspace; $MODELS is the local model store; $R11B is the rung-11b training workspace. Original machine paths are omitted. The complete original logs and result.json remain in the qualification workspace; artifact content hashes are unchanged. Path substitutions are the only edits to the published raw result and build transcript.
+
+The published serving summary omits process IDs and listener details; its loopback check result and the original full-log hash are retained.
