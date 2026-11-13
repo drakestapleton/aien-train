@@ -45,7 +45,7 @@
 # OMUTQ) stops each causal P U and DS K GEMM row tile one K tile before the diagonal block's end,
 # which gcmp2 must catch, and mutant w (gr.om OMUTW) makes both softmax kernels skip loading the
 # diagonal 32-column chunk of each row from chunk 1 on, which gcmp2 must catch.
-# BF16 (gpu/gb.om, concatenated before gg.om; docs/omegallm/CONTRACT-BF16.md): gtrainb, gprofb, gbcmp,
+# BF16 training (gpu/gb.om; inference gserveb/gsampb is in gg.om): gtrainb, gprofb, gbcmp,
 # gbcmp2 and gbfrag. Mutant u (gb.om OMUTU) skips the bf16 rounding in the gates' reference, mutant l
 # (gk.om OMUTL) swaps the A fragment rows of lanes g and g ^ 1, mutant o (gk.om OMUTO) runs one K tile
 # fewer and mutant v (gk.om OMUTV) rounds the operands toward zero (F2FP RZ); gbfrag must catch all four;
@@ -59,7 +59,7 @@
 # net/http.om, net/json.om and net/jsonw.om (vendored unmodified from omega-mv e5b32567 seed/net/http.om,
 # seed/json/json.om and seed/json/jsonw.om; sha256 below, checked at build) before the ollm units and
 # serve.om after them. x86linux and x86efi take noserve.om, whose cmdserve exits 2. gb10 adds gserve
-# and gsample (serve and sample with the per-token forward on the chip, gpu/gg.om) and gscmp (that
+# and gsample, plus mixed-BF16 gserveb and gsampb (gpu/gg.om), and gscmp (the GPU
 # forward against the CPU's); mutant z (gg.om OMUTZ) reads the logits of the row past the context,
 # which gscmp must catch.
 # The serve mutants (serve.om OMUTMETH, OMUTPATH, OMUTBIG, OMUTJSON, OMUTLOOP, OMUTSEED, OMUTMID set

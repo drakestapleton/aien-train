@@ -1,7 +1,7 @@
 #!/bin/sh
 # serve-check.sh: run `ollm serve` on loopback and referee it with serve-check.py (DRA-119).
 # Env: OLLM (an aarch64 build with serve, or a gb10 build), CK (checkpoint), MERGES (V > 256 merges),
-# VERB (serve, default, or gserve on a gb10 build in a GPU window: the per-token forward on the chip),
+# VERB (serve, default; gserve or mixed-BF16 gserveb on a gb10 build: forward on the chip),
 # PORT (default 18291), TPORT (default 18292: a second server with `tplmax=4000 test=1`), CORES
 # (taskset list, default 8-9), OUT (receipt directory), ALLEN (allen-chat system prompt, default
 # /opt/allen-chat/system-prompt.txt; absent gives NOT_RUN). The servers run under
@@ -22,7 +22,11 @@ bw="bwrap --dev-bind / / --dev /dev --bind /dev/shm /dev/shm --proc /proc --"
 case "$VERB" in
   gserve|gserveb) bw="bwrap --dev-bind / / --proc /proc --" ;;
 esac
-if [ "$VERB" = gserveb ]; then export SAMPLE_VERB=gsampb; fi
+case "$VERB" in
+  gserveb) SAMPLE_VERB=gsampb ;;
+  *) SAMPLE_VERB=sample ;;
+esac
+export SAMPLE_VERB
 {
 	echo "date $(date -u +%FT%TZ)"
 	echo "host $(hostname) $(uname -m)"
