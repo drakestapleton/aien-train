@@ -33,14 +33,14 @@ The earlier [NL1 experiment](native/neuralese/README.md), a learned numerical ch
 - **v2, 15,833,472 parameters, MEASURED.** `120+24*15833472 -> 380003448` B, about 362.4 MiB. `evidence/OMEGALLM/gpu-r7/cpu/ock-boundary.txt` loads exactly that file.
 - **Training time, rung 10 on the GB10, MEASURED.** The summed `gtrainb` wall time from step 250 to 60000 is 11,478.56 s. `11478.56/(60000-250) -> 0.19211` s per step, about 3.19 h in total.
 - **Not counted:** activations, scratch buffers and the CPU side.
-- **What fits on the chip's own storage, MODELED.** The GB10 physics note estimates that a fully on-chip model has about 1–4 million parameters. That note is on the unmerged branch [`physics/gb10` @ 001ec9a](https://github.com/aien-dev/aien-train/blob/001ec9a944023a4280791c1be6e7f6f3727afb01/docs/physics/gb10-training.md), not on main.
+- **What fits on the chip's own storage, MODELED.** The GB10 physics note estimates that a fully on-chip model has about 1–4 million parameters ([`docs/physics/gb10-training.md`](docs/physics/gb10-training.md)).
 
 **Limitations and failed approaches.**
 
 - **NL1 missed its main target.** The learned channel reconstructed 14 of 16 inputs for every seed, not 16 of 16. The README records this as a FAIL of the target under the frozen schedule; it was not tuned away.
 - **A gradient check had to be replaced.** At rung 5, the chip gradient check `gcmp` failed because of ReLU branch flips (`evidence/OMEGALLM/gpu-max/gc-max.txt`, rc 45) and was replaced by `gcmp2`.
 - **The model is small.** The best model is the v2 shape: 15,833,472 parameters, trained on TinyStories, held-out loss 1.204466 nats per token. It is not a chat model.
-- **The history and lessons notes are not on main.** They live on the unmerged `study/*` and `docs/lessons` branches; see [PLAN.md](docs/PLAN.md).
+- **The lessons summary is not written.** The history studies are in [`docs/history/`](docs/history/); the distilled `docs/LESSONS.md` planned in [PLAN.md](docs/PLAN.md) does not exist yet.
 
 ### Reproduce on a CPU (offline, no model download, no GPU)
 
@@ -81,7 +81,13 @@ Layout:
 - `tests/` build and check scripts for those experiments
 - `docs/` contracts and write-ups (`docs/omegallm/`, `docs/si19/`, …); `docs/PLAN.md` streams, directories, branches
 - `evidence/` receipts for every measurement
-- `docs/history/`, `docs/LESSONS.md` and `docs/physics/` are planned in PLAN.md and live only on their unmerged branches so far
+- founding studies (written 2026-10-20, merged 2026-11-14), each with its working directory in `streams/` and receipts in `evidence/`:
+  - `docs/history/` what OpenAI, NVIDIA and the other labs did (`openai.md`, `nvidia.md`, `others.md`) and the literature on training with little compute (`efficiency.md`). Published sources and arithmetic only; nothing in them was measured on our hardware.
+  - `docs/physics/gb10-training.md` what fits inside the GB10 and how long compute-optimal training takes on one Spark, from ceilings measured with our own kernels
+  - `docs/numerics/OWN_FP4.md` our own 4-bit training numerics; the small-model race in it was simulated in PyTorch and is labelled oracle
+  - `docs/math/` training by mathematics instead of mass compute (Drake's structure-constants idea, source in `docs/ideas/`), each experiment with a measured verdict
+  - `streams/data/` the corpus fetch script, extractor and the `aienbpe` byte-level BPE tool (Rust)
+- `docs/LESSONS.md` is planned in PLAN.md and not written
 
 ## Human-Directed Agentic Engineering
 

@@ -8,7 +8,7 @@ Shared rules: read https://www.aienos.com/agents/RULES.md first. This file adds 
 
 - Applies to the whole repository.
 - `docs/PLAN.md`: the research plan. Component contracts live in their own `docs/` subdirectories.
-- Planned, not yet written: `docs/history/` (what each lab did right and wrong, cited), `docs/LESSONS.md` (the distilled rules) and `docs/physics/` (GB10 training roofline). `docs/PLAN.md` says which stream writes each.
+- Founding studies, merged from their stream branches: `docs/history/` (what each lab did right and wrong, cited), `docs/physics/` (GB10 training roofline), `docs/numerics/` (own 4-bit numerics) and `docs/math/` (training by mathematics). Planned, not yet written: `docs/LESSONS.md` (the distilled rules). `docs/PLAN.md` says which stream writes each.
 - `evidence/`: retained source pins, test results and measurement receipts. Preserve historical evidence.
 - `streams/`: one working directory per stream (see `docs/PLAN.md`).
 
