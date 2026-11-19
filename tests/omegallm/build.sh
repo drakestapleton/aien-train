@@ -123,7 +123,7 @@ fi
   [ "$TARGET" != a64efi ] || cat "$(dirname "$OMC")/../a64efi/efirt.om"
   # shellcheck disable=SC2086
   [ -z "$pre" ] || cat $pre
-  cat "$src/math.om" "$src/data.om" "$src/$pool" "$src/model.om" "$src/adam.om" "$src/ckpt.om" "$src/bpe.om" "$src/cli.om" "$src/$plat" "$post"
+  cat "$src/math.om" "$src/data.om" "$src/$pool" "$src/model.om" "$src/adam.om" "$src/ckpt.om" "$src/bpe.om" "$src/spec.om" "$src/cli.om" "$src/$plat" "$post"
   [ "$TARGET" = gb10 ] || cat "$src/nogpu.om"
 } > "$OUT/ollm.om"
 if [ "$TARGET" = gb10 ]; then
