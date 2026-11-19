@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build ollm (aien-train#52) from native/omegallm/*.om with the pinned seeded omc.
-# Usage: sh tests/omegallm/build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]
+# Usage: sh tests/omegallm/build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|kvo|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx|kvg]
 # Env: TARGET (aarch64, the default, gb10, x86linux, x86efi or a64efi), OMC (default
 #      ../omega-mv/seed/out/omc beside this clone for aarch64 and gb10, ../omega-mv-x86/seed/out/omc for
 #      x86linux, ../omega-efi-ident/seed/out/omc for x86efi, ../omega-mv-a64efi/seed/out/omc for a64efi), OUT (default ../build beside it), CORE (taskset core,
@@ -73,6 +73,11 @@
 # LAA = 1, BLK past OGC) for the bank-crossing test. Mutant y (four changed lines) is bx plus OMUTY 0:
 # ostw stages the first bank-B layer for every layer, which the bank-crossing test must catch. (Until
 # the BF16 merge this mutant was called v, OMUTV; v is now BF16's gk.om mutant.)
+# KV-cache decode (tests/omegallm/kv-check.py), both at the bx capacities, the only shapes with bank-B
+# activation layers (l >= LAA) that fit: variant kvg (six changed lines) is bx plus the guard e993f179
+# removed from okvlcp (a bank-B layer makes ofwdi recompute every row: the guarded path); mutant kvo
+# (five changed lines) is bx plus e993f179 without its bank-B slices (okvlay neither restores nor saves
+# oak/oau and flips the windows with oaflip as before), the defect the guard hid, which kvcmp must catch.
 # Variants are made by sed on the concatenated copy only, and the number of changed lines is checked.
 set -eu
 here=$(cd "$(dirname "$0")/../.." && pwd)
@@ -93,7 +98,7 @@ OUT=${OUT:-$here/../build}
 CORE=${CORE:-6}
 mut= kind=
 if [ $# -ge 1 ]; then
-  { [ "$1" = --mutant ] || [ "$1" = --variant ]; } && [ $# -eq 2 ] || { echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]" >&2; exit 2; }
+  { [ "$1" = --mutant ] || [ "$1" = --variant ]; } && [ $# -eq 2 ] || { echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|kvo|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx|kvg]" >&2; exit 2; }
   kind=$1 mut=$2
 fi
 got=$(sha256sum "$OMC" | cut -d' ' -f1)
@@ -173,8 +178,10 @@ case "$kind$mut" in
   --varianth5) pat='s/^const GCH f64 0\.000001$/const GCH f64 0.00001/;s/^const GCH2 f64 0\.00000025$/const GCH2 f64 0.00001/' want=2 ;;
   --varianth7) pat='s/^const GCH f64 0\.000001$/const GCH f64 0.0000001/;s/^const GCH2 f64 0\.00000025$/const GCH2 f64 0.0000001/' want=2 ;;
   --variantr0) pat='s/^const OKREU ulong 1$/const OKREU ulong 0/' want=1 ;;
+  --mutantkvo) pat='s/^const OWC ulong 15833472$/const OWC ulong 8400/;s/^const OGC ulong 15833472$/const OGC ulong 5000/;s/^const OAC ulong 15016192$/const OAC ulong 12344/;s/^okvkv l 0 t0 false$/okvkv l 0 0 false/;s/^okvkv l t0 nr true$/oaflip l true/' want=5 ;;
+  --variantkvg) pat='s/^const OWC ulong 15833472$/const OWC ulong 8400/;s/^const OGC ulong 15833472$/const OGC ulong 5000/;s/^const OAC ulong 15016192$/const OAC ulong 12344/;s/^fn okvlcp to ulong$/fn okvlcp to ulong\nif lt get og 38 get og 5\nret 0\nend/' want=6 ;;
   --variantbx) pat='s/^const OWC ulong 15833472$/const OWC ulong 8400/;s/^const OGC ulong 15833472$/const OGC ulong 5000/;s/^const OAC ulong 15016192$/const OAC ulong 12344/' want=3 ;;
-  *) echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx]" >&2; exit 2 ;;
+  *) echo "usage: build.sh [--mutant a|b|c|d|e|g|h|m|f|k|s|p|t|r|x|q|w|u|l|o|v|n|y|z|j|i|kvo|smeth|spath|sbig|sjson|sloop|sseed|smid | --variant h5|h7|r0|bx|kvg]" >&2; exit 2 ;;
 esac
 if [ -n "$mut" ]; then
   [ "$kind" = --mutant ] && name=ollm-mut-$mut || name=ollm-var-$mut

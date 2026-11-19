@@ -11,6 +11,18 @@ import tempfile
 root = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else Path(__file__).resolve().parents[2]
 referee = root / "tests/omegallm/serve-check.py"
 wrapper = root / "tests/omegallm/serve-check.sh"
+
+
+def kv_check():
+    """e993f179's KV-cached decode (model.om okvlcp, okvkv) against the guarded path: tests/omegallm/kv-check.py."""
+    p = subprocess.run([sys.executable, str(root / "tests/omegallm/kv-check.py")], capture_output=True, text=True)
+    sys.stdout.write(p.stdout)
+    sys.stderr.write(p.stderr)
+    if p.returncode != 0:
+        print(f"PRE_REVIEW FAIL: tests/omegallm/kv-check.py exit {p.returncode}")
+        sys.exit(1)
+
+
 tree = ast.parse(referee.read_text())
 samplers = []
 for node in ast.walk(tree):
@@ -25,6 +37,7 @@ configurable = any(isinstance(x, ast.Name) and x.id == "SAMPLE_VERB" for x in sa
 if not configurable:
     assert all(isinstance(x, ast.Constant) and x.value == "sample" for x in samplers)
     print("PRE_REVIEW PASS: referee sampler is hardcoded to sample; environment cannot select it")
+    kv_check()
     sys.exit(0)
 assert all(isinstance(x, ast.Name) and x.id == "SAMPLE_VERB" for x in samplers)
 assert any(isinstance(x, ast.Call) and len(x.args) == 2
@@ -62,3 +75,4 @@ with tempfile.TemporaryDirectory(prefix="omega-review-") as tmp:
     assert changed, "No sampler assignments found"
     assert selected(mutant, "serve", "gsampb") != "sample", "Control did not expose inherited sampler"
     print(f"PRE_REVIEW PASS: sampler environments={count}, unprotected control caught")
+kv_check()
