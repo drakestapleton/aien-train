@@ -8,7 +8,7 @@ Every claim in `docs/` links to a source or to a receipt in `evidence/`. Numbers
 
 ## How it works
 
-**Problem.** Train a language model with no CUDA and no third-party training framework. Every forward pass, gradient, optimizer step, tokenizer and checkpoint is first-party Omega (`.om`) source, compiled by the seeded Omega compiler `omc` from [omega-mv](https://github.com/aien-dev/omega-mv).
+**Problem.** Train a language model with no CUDA and no third-party training framework. Every forward pass, gradient, optimizer step, tokenizer and checkpoint is first-party Omega (`.om`) source, compiled by the seeded Omega compiler `omc` from [omega-mv](https://interplane.io/drakestapleton/omega-mv).
 
 **Mechanism.** [Omega LLM](docs/omegallm/README.md) is a decoder-only transformer in [`native/omegallm/`](native/omegallm/).
 
@@ -47,12 +47,12 @@ The earlier [NL1 experiment](native/neuralese/README.md), a learned numerical ch
 Requirements: AArch64 Linux, POSIX `sh`, `git`, `sha256sum` and `cmp`. The compiler is born from omega-mv's seed with no C toolchain.
 
 ```sh
-git clone https://github.com/aien-dev/omega-mv && cd omega-mv
+git clone https://interplane.io/drakestapleton/omega-mv && cd omega-mv
 git checkout 1fe5976d398646b17acabbf6d9dfae96b017e439
 sh seed/omega-from-seed.sh            # ends RC=0
 sha256sum seed/out/omc                # d6290c7663c2b4bafb59eb3fdf812476e977f4c144def71095c6248ef9b96b84
 OMC=$PWD/seed/out/omc; cd ..
-git clone https://github.com/aien-dev/aien-train && cd aien-train/native/neuralese
+git clone https://interplane.io/drakestapleton/aien-train && cd aien-train/native/neuralese
 cat hadamard.om io.om check.om > /tmp/nl1-fixed.om && "$OMC" < /tmp/nl1-fixed.om > /tmp/nl1-fixed && chmod +x /tmp/nl1-fixed
 /tmp/nl1-fixed > /tmp/nl1-fixed.out; echo rc=$?                 # rc=0, last line NL1FIX PASS
 cmp /tmp/nl1-fixed.out evidence/fixed.stdout && echo SAME      # SAME

@@ -15,7 +15,7 @@ Shared rules: read https://www.aienos.com/agents/RULES.md first. This file adds 
 ## Installation
 
 ```bash
-git clone https://github.com/aien-dev/aien-train.git
+git clone https://interplane.io/drakestapleton/aien-train.git
 cd aien-train
 ```
 
